@@ -1,0 +1,12 @@
+
+{
+  "name": "Mr. Bhajiiwalla",
+  "short_name": "Bhajiiwalla",
+  "description": "Fresh Vegetables at Your Doorstep",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#176B42",
+  "orientation": "portrait"
+}
