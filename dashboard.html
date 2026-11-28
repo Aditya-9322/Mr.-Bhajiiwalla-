@@ -1,0 +1,107 @@
+
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#176b3a">
+<title>My Dashboard | Mr. Bhajiiwalla</title>
+<style>
+body{font-family:Arial;background:#f4f8ef;margin:0;padding:20px;color:#173d25}
+.box{max-width:600px;margin:20px auto;background:white;padding:22px;border-radius:18px}
+h2{color:#176b3a}
+.info{background:#f1f7ef;padding:14px;border-radius:10px;margin:10px 0}
+.order{border:1px solid #ddd;padding:13px;border-radius:10px;margin:10px 0}
+button{background:#176b3a;color:white;border:0;padding:12px 18px;border-radius:9px}
+</style>
+</head>
+<body>
+<div class="box">
+<h2>🥦 My Dashboard</h2>
+<p>Welcome to Mr. Bhajiiwalla!</p>
+
+<h3>My Profile</h3>
+<div class="info" id="profile">Loading profile...</div>
+
+<h3>My Orders</h3>
+<div id="orders">Loading orders...</div>
+
+<button onclick="logout()">Logout</button>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+
+<script>
+const config={
+apiKey:"AIzaSyAF1I-gqvSYR84G9CTfiQ6oHcjVjPqt5wY",
+authDomain:"mr-bhajiiwalla.firebaseapp.com",
+projectId:"mr-bhajiiwalla",
+storageBucket:"mr-bhajiiwalla.firebasestorage.app",
+messagingSenderId:"702670193573",
+appId:"1:702670193573:web:370d2f0acc330a5b0f1e4c"
+};
+
+firebase.initializeApp(config);
+const auth=firebase.auth();
+const db=firebase.firestore();
+
+auth.onAuthStateChanged(async user=>{
+if(!user){
+window.location.href="/account.html";
+return;
+}
+
+try{
+const doc=await db.collection("customers").doc(user.uid).get();
+
+if(doc.exists){
+const data=doc.data();
+document.getElementById("profile").innerHTML=
+"<b>Name:</b> "+safe(data.name)+
+"<br><b>Mobile:</b> "+safe(data.phone)+
+"<br><b>Email:</b> "+safe(data.email);
+}else{
+document.getElementById("profile").textContent="Profile not found.";
+}
+
+db.collection("orders").where("customerId","==",user.uid)
+.onSnapshot(snapshot=>{
+const area=document.getElementById("orders");
+area.innerHTML="";
+if(snapshot.empty){
+area.textContent="No orders yet.";
+return;
+}
+snapshot.forEach(order=>{
+const d=order.data();
+const card=document.createElement("div");
+card.className="order";
+const name=document.createElement("b");
+name.textContent="Order: "+order.id;
+const status=document.createElement("p");
+status.textContent="Status: "+(d.status||"Pending");
+card.append(name,status);
+area.appendChild(card);
+});
+},error=>{
+document.getElementById("orders").textContent="Orders unavailable: "+error.message;
+});
+}catch(e){
+document.getElementById("profile").textContent="Error: "+e.message;
+}
+});
+
+function safe(value){
+const el=document.createElement("span");
+el.textContent=value||"-";
+return el.innerHTML;
+}
+
+function logout(){
+auth.signOut().then(()=>window.location.href="/account.html");
+}
+</script>
+</body>
+</html>
