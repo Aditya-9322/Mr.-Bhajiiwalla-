@@ -92,13 +92,19 @@
       });
 
       // AUTH STATE
-      let currentUser = null;
-
-      auth.onAuthStateChanged(user => {
-        currentUser = user;
-        console.log("Customer Auth State:", user ? user.uid : "Not logged in");
-      });
-
+      const authReady = new Promise((resolve, reject) => {
+  const unsubscribe = auth.onAuthStateChanged(
+    user => {
+      unsubscribe();
+      console.log("AUTH RESTORED:", user ? user.uid : "Not logged in");
+      resolve(user);
+    },
+    error => {
+      unsubscribe();
+      reject(error);
+    }
+  );
+});
       // ORDER FORM
       const form = document.getElementById("order");
 
@@ -116,7 +122,7 @@
           button.textContent = "Login तपासत आहे...";
 
           // Firebase कडून सध्याचा Auth User मिळवा
-          const user = auth.currentUser || currentUser;
+          const user = await authReady;
 
           if (!user) {
             alert("ऑर्डर करण्यासाठी आधी Login करा.");
