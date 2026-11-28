@@ -1,7 +1,7 @@
 
 (function () {
   const config = {
-    apiKey: "AIzaSyAF1I-gqvSYR84G9CTfiQ6OqHcjVjPqt5wY",
+    apiKey: "AIzaSyAF1I-gqvSYR84G9CTfiQ6OqHcjVjPqt5w",
     authDomain: "mr-bhajiiwalla.firebaseapp.com",
     projectId: "mr-bhajiiwalla",
     storageBucket: "mr-bhajiiwalla.firebasestorage.app",
@@ -11,12 +11,12 @@
 
   const WHATSAPP_NUMBER = "919322106072";
 
-  function load(src) {
+  function loadScript(src) {
     return new Promise((resolve, reject) => {
       const script = document.createElement("script");
       script.src = src;
       script.onload = resolve;
-      script.onerror = reject;
+      script.onerror = () => reject(new Error("Firebase script load failed: " + src));
       document.head.appendChild(script);
     });
   }
@@ -24,15 +24,20 @@
   async function start() {
     try {
       if (!window.firebase) {
-        await load("https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js");
+        await loadScript("https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js");
       }
 
       if (!firebase.apps.length) {
         firebase.initializeApp(config);
       }
 
-      await load("https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js");
-      await load("https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js");
+      if (!firebase.auth) {
+        await loadScript("https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js");
+      }
+
+      if (!firebase.firestore) {
+        await loadScript("https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js");
+      }
 
       const auth = firebase.auth();
       const db = firebase.firestore();
@@ -86,101 +91,99 @@
         console.error("Products Error:", error);
       });
 
-      // CUSTOMER ORDER
+      // AUTH STATE
+      let currentUser = null;
+
+      auth.onAuthStateChanged(user => {
+        currentUser = user;
+        console.log("Customer Auth State:", user ? user.uid : "Not logged in");
+      });
+
+      // ORDER FORM
       const form = document.getElementById("order");
 
-      if (form) {
-        form.addEventListener("submit", async function (e) {
-          e.preventDefault();
+      if (!form) return;
 
-          const submitButton = form.querySelector('button[type="submit"]');
+      form.addEventListener("submit", async function (e) {
+        e.preventDefault();
 
-          try {
-            submitButton.disabled = true;
-            submitButton.textContent = "तपासणी सुरू आहे...";
+        const button = form.querySelector('button[type="submit"]');
 
-            // Firebase Auth Session तपासा
-            const user = await new Promise(resolve => {
-              const unsubscribe = auth.onAuthStateChanged(currentUser => {
-                unsubscribe();
-                resolve(currentUser);
-              }, error => {
-                unsubscribe();
-                resolve(null);
-              });
-            });
+        if (button.disabled) return;
 
-            if (!user) {
-  alert(
-    "Firebase Login सापडत नाही.\n" +
-    "Auth Status: " + auth.currentUser + "\n" +
-    "कृपया Account मधून Logout करून पुन्हा Login करा."
-  );
-  return;
-            }
-            }
+        try {
+          button.disabled = true;
+          button.textContent = "Login तपासत आहे...";
 
-            const name = document.getElementById("name").value.trim();
-            const phone = document.getElementById("phone").value.trim();
-            const item = document.getElementById("item").value;
-            const details = document.getElementById("details").value.trim();
+          // Firebase कडून सध्याचा Auth User मिळवा
+          const user = auth.currentUser || currentUser;
 
-            if (!name || !phone) {
-              alert("नाव आणि मोबाईल नंबर भरा.");
-              return;
-            }
-
-            if (!/^[6-9]\d{9}$/.test(phone)) {
-              alert("कृपया योग्य 10 अंकी मोबाईल नंबर भरा.");
-              return;
-            }
-
-            submitButton.textContent = "ऑर्डर सेव्ह होत आहे...";
-
-            const order = {
-              customerId: user.uid,
-              customerName: name,
-              customerPhone: phone,
-              customerEmail: user.email || "",
-              item: item,
-              details: details,
-              status: "Pending",
-              createdAt: firebase.firestore.FieldValue.serverTimestamp()
-            };
-
-            // FIRESTORE मध्ये ऑर्डर सेव्ह
-            const result = await db.collection("orders").add(order);
-
-            const message =
-              "नमस्कार Mr. Bhajiiwalla! 🥬\n\n" +
-              "Order ID: " + result.id + "\n" +
-              "नाव: " + name + "\n" +
-              "मोबाईल: " + phone + "\n" +
-              "उत्पादन: " + item + "\n" +
-              "माहिती: " + (details || "-") + "\n\n" +
-              "धन्यवाद!";
-
-            alert("तुमची ऑर्डर सेव्ह झाली! Order ID: " + result.id);
-
-            // WHATSAPP OPEN
-            window.location.assign(
-              "https://wa.me/" + WHATSAPP_NUMBER +
-              "?text=" + encodeURIComponent(message)
-            );
-
-          } catch (error) {
-            console.error("ORDER ERROR:", error);
-            alert("ऑर्डर सेव्ह झाली नाही: " + error.message);
-          } finally {
-            submitButton.disabled = false;
-            submitButton.textContent = "WhatsApp वर ऑर्डर पाठवा ↗";
+          if (!user) {
+            alert("ऑर्डर करण्यासाठी आधी Login करा.");
+            window.location.href = "/account.html";
+            return;
           }
-        });
-      }
+
+          const name = document.getElementById("name").value.trim();
+          const phone = document.getElementById("phone").value.trim();
+          const item = document.getElementById("item").value;
+          const details = document.getElementById("details").value.trim();
+
+          if (!name || !phone) {
+            alert("नाव आणि मोबाईल नंबर भरा.");
+            return;
+          }
+
+          if (!/^[6-9][0-9]{9}$/.test(phone)) {
+            alert("योग्य 10 अंकी मोबाईल नंबर भरा.");
+            return;
+          }
+
+          button.textContent = "ऑर्डर सेव्ह होत आहे...";
+
+          const orderData = {
+            customerId: user.uid,
+            customerName: name,
+            customerPhone: phone,
+            customerEmail: user.email || "",
+            item: item,
+            details: details,
+            status: "Pending",
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+          };
+
+          const orderRef = await db.collection("orders").add(orderData);
+
+          const message =
+            "नमस्कार Mr. Bhajiiwalla! 🥦\n\n" +
+            "नवीन ऑर्डर\n" +
+            "Order ID: " + orderRef.id + "\n" +
+            "नाव: " + name + "\n" +
+            "मोबाईल: " + phone + "\n" +
+            "उत्पादन: " + item + "\n" +
+            "माहिती: " + (details || "-") + "\n\n" +
+            "धन्यवाद!";
+
+          alert("ऑर्डर यशस्वीरीत्या सेव्ह झाली!\nOrder ID: " + orderRef.id);
+
+          const whatsappURL =
+            "https://wa.me/" + WHATSAPP_NUMBER +
+            "?text=" + encodeURIComponent(message);
+
+          window.location.href = whatsappURL;
+
+        } catch (error) {
+          console.error("Order Error:", error);
+          alert("ऑर्डर सेव्ह झाली नाही.\n" + error.message);
+        } finally {
+          button.disabled = false;
+          button.textContent = "WhatsApp वर ऑर्डर पाठवा ↗";
+        }
+      });
 
     } catch (error) {
-      console.error("Firebase Error:", error);
-      alert("Website connection error: " + error.message);
+      console.error("Website Firebase Error:", error);
+      alert("Website Error: " + error.message);
     }
   }
 
@@ -190,5 +193,3 @@
     start();
   }
 })();
-
- 
