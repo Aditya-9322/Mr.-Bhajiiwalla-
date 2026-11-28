@@ -110,6 +110,71 @@ function loadOrders() {
         select.disabled = false;
       };
 
+      const paymentBox = document.createElement("div");
+      paymentBox.style.marginTop = "12px";
+
+      const amountLabel = document.createElement("label");
+      amountLabel.textContent = "Final Bill Amount (₹)";
+      
+      const amountInput = document.createElement("input");
+      amountInput.type = "number";
+      amountInput.min = "0";
+      amountInput.step = "0.01";
+      amountInput.placeholder = "उदा. 250";
+      amountInput.value = o.finalAmount ?? "";
+
+      const paymentLabel = document.createElement("label");
+      paymentLabel.textContent = "Payment Status";
+
+      const paymentSelect = document.createElement("select");
+
+      ["Unpaid", "Paid"].forEach(status => {
+        const option = document.createElement("option");
+        option.value = status;
+        option.textContent = status;
+        if ((o.paymentStatus || "Unpaid") === status) {
+          option.selected = true;
+        }
+        paymentSelect.appendChild(option);
+      });
+
+      const savePayment = document.createElement("button");
+      savePayment.textContent = "Bill आणि Payment Save करा";
+
+      savePayment.onclick = async () => {
+        const amount = Number(amountInput.value);
+
+        if (!amountInput.value || !Number.isFinite(amount) || amount <= 0) {
+          alert("योग्य Final Bill Amount भरा.");
+          return;
+        }
+
+        savePayment.disabled = true;
+
+        try {
+          await db.collection("orders").doc(doc.id).update({
+            finalAmount: amount,
+            paymentStatus: paymentSelect.value,
+            paymentUpdatedAt:
+              firebase.firestore.FieldValue.serverTimestamp()
+          });
+
+          message("Bill आणि Payment Status सेव्ह झाला!");
+        } catch (e) {
+          message("Save Error: " + e.message);
+        }
+
+        savePayment.disabled = false;
+      };
+
+      paymentBox.append(
+        amountLabel,
+        amountInput,
+        paymentLabel,
+        paymentSelect,
+        savePayment
+      );
+      
       
 if ((o.status || "Pending") === "Delivered") {
   const notify = document.createElement("button");
@@ -139,9 +204,9 @@ if ((o.status || "Pending") === "Delivered") {
     );
   };
 
-  card.append(info, select, notify);
+  card.append(info, select, paymentBox, notify);
 } else {
-  card.append(info, select);
+  card.append(info, select, paymentBox);
 }
 
 area.appendChild(card);
