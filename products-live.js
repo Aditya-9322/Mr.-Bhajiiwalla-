@@ -23,27 +23,19 @@
 
   async function start() {
     try {
-      await load("https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js");
-      await load("https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js");
-      await load("https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js");
+      if (!window.firebase) {
+        await load("https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js");
+      }
 
       if (!firebase.apps.length) {
         firebase.initializeApp(config);
       }
 
+      await load("https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js");
+      await load("https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js");
+
       const auth = firebase.auth();
       const db = firebase.firestore();
-
-      // Firebase Login Session restore होण्याची वाट पाहा
-      let resolveAuthReady;
-
-      const authReady = new Promise(resolve => {
-        resolveAuthReady = resolve;
-      });
-
-      auth.onAuthStateChanged(user => {
-        resolveAuthReady(user);
-      });
 
       // LIVE PRODUCTS
       db.collection("products").onSnapshot(snapshot => {
@@ -59,6 +51,7 @@
 
         snapshot.forEach(doc => {
           const p = doc.data();
+
           const card = document.createElement("article");
           card.className = "card";
 
@@ -89,6 +82,8 @@
           card.append(emoji, tag, title, description, price, button);
           container.appendChild(card);
         });
+      }, error => {
+        console.error("Products Error:", error);
       });
 
       // CUSTOMER ORDER
@@ -101,21 +96,24 @@
           const submitButton = form.querySelector('button[type="submit"]');
 
           try {
-            const user = await new Promise((resolve) => {
-  let unsubscribe = auth.onAuthStateChanged((currentUser) => {
-    unsubscribe();
-    resolve(currentUser);
-  });
-});
+            submitButton.disabled = true;
+            submitButton.textContent = "तपासणी सुरू आहे...";
 
-console.log("ORDER AUTH USER:", user);
-console.log("ORDER AUTH UID:", user ? user.uid : "NULL");
+            // Firebase Auth Session तपासा
+            const user = await new Promise(resolve => {
+              const unsubscribe = auth.onAuthStateChanged(currentUser => {
+                unsubscribe();
+                resolve(currentUser);
+              }, error => {
+                unsubscribe();
+                resolve(null);
+              });
+            });
 
-if (!user) {
-  alert("Login Session सापडली नाही. कृपया पुन्हा Login करा.");
-  window.location.href = "/account.html";
-  return;
-}
+            if (!user) {
+              alert("ऑर्डर करण्यासाठी आधी Login करा.");
+              window.location.href = "/account.html";
+              return;
             }
 
             const name = document.getElementById("name").value.trim();
@@ -133,7 +131,6 @@ if (!user) {
               return;
             }
 
-            submitButton.disabled = true;
             submitButton.textContent = "ऑर्डर सेव्ह होत आहे...";
 
             const order = {
@@ -147,37 +144,39 @@ if (!user) {
               createdAt: firebase.firestore.FieldValue.serverTimestamp()
             };
 
+            // FIRESTORE मध्ये ऑर्डर सेव्ह
             const result = await db.collection("orders").add(order);
 
-            alert("तुमची ऑर्डर सेव्ह झाली! Order ID: " + result.id);
-
             const message =
-              "नमस्कार Mr. Bhajiiwalla!\n" +
+              "नमस्कार Mr. Bhajiiwalla! 🥬\n\n" +
               "Order ID: " + result.id + "\n" +
               "नाव: " + name + "\n" +
               "मोबाईल: " + phone + "\n" +
               "उत्पादन: " + item + "\n" +
-              "माहिती: " + (details || "-");
+              "माहिती: " + (details || "-") + "\n\n" +
+              "धन्यवाद!";
 
-            window.location.href =
+            alert("तुमची ऑर्डर सेव्ह झाली! Order ID: " + result.id);
+
+            // WHATSAPP OPEN
+            window.location.assign(
               "https://wa.me/" + WHATSAPP_NUMBER +
-              "?text=" + encodeURIComponent(message);
+              "?text=" + encodeURIComponent(message)
+            );
 
           } catch (error) {
-            console.error("Order Error:", error);
+            console.error("ORDER ERROR:", error);
             alert("ऑर्डर सेव्ह झाली नाही: " + error.message);
           } finally {
-            if (submitButton) {
-              submitButton.disabled = false;
-              submitButton.textContent = "WhatsApp वर ऑर्डर पाठवा ↗";
-            }
+            submitButton.disabled = false;
+            submitButton.textContent = "WhatsApp वर ऑर्डर पाठवा ↗";
           }
         });
       }
 
     } catch (error) {
       console.error("Firebase Error:", error);
-      alert("Website connection error. कृपया पुन्हा प्रयत्न करा.");
+      alert("Website connection error: " + error.message);
     }
   }
 
@@ -188,4 +187,4 @@ if (!user) {
   }
 })();
 
-  
+ 
