@@ -175,6 +175,72 @@ function loadOrders() {
         savePayment
       );
       
+      // SCRATCH COUPON GENERATION
+      if (
+        o.status === "Delivered" &&
+        o.paymentStatus === "Paid" &&
+        Number(o.finalAmount) >= 100 &&
+        !o.couponPoints
+      ) {
+        const couponButton = document.createElement("button");
+        couponButton.textContent = "🎁 Scratch Coupon तयार करा";
+
+        couponButton.onclick = async () => {
+          couponButton.disabled = true;
+
+          try {
+            const orderRef = db.collection("orders").doc(doc.id);
+
+            await db.runTransaction(async transaction => {
+              const fresh = await transaction.get(orderRef);
+
+              if (!fresh.exists) throw new Error("Order सापडली नाही.");
+
+              const data = fresh.data();
+
+              if (
+                data.status !== "Delivered" ||
+                data.paymentStatus !== "Paid" ||
+                Number(data.finalAmount) < 100
+              ) {
+                throw new Error("Order पात्र नाही.");
+              }
+
+              if (data.couponPoints) {
+                throw new Error("या Order साठी Coupon आधीच तयार आहे.");
+              }
+
+              const random = Math.random() * 100;
+              let points;
+
+              if (random < 70) points = 5;
+              else if (random < 90) points = 10;
+              else if (random < 96) points = 15;
+              else if (random < 98.5) points = 20;
+              else if (random < 99.5) points = 30;
+              else if (random < 99.9) points = 50;
+              else points = 70;
+
+              transaction.update(orderRef, {
+                couponPoints: points,
+                couponCode: "MB-" + doc.id.slice(0, 8).toUpperCase(),
+                couponStatus: "Available",
+                couponCreatedAt:
+                  firebase.firestore.FieldValue.serverTimestamp()
+              });
+            });
+
+            message("Scratch Coupon तयार झाला! 🎉");
+          } catch (e) {
+            message("Coupon Error: " + e.message);
+          }
+
+          couponButton.disabled = false;
+        };
+
+        paymentBox.appendChild(couponButton);
+            }
+      
       
 if ((o.status || "Pending") === "Delivered") {
   const notify = document.createElement("button");
