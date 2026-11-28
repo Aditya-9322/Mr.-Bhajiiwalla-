@@ -75,6 +75,7 @@ function loadOrders() {
         "<b>Order ID:</b> " + esc(doc.id) +
         "<br><b>Customer:</b> " + esc(o.customerName || "-") +
         "<br><b>Mobile:</b> " + esc(o.customerPhone || "-") +
+        "<br><b>Delivery Address:</b> " + esc(o.deliveryAddress || "Not Provided") +
         "<br><b>Email:</b> " + esc(o.customerEmail || "-") +
         "<br><b>Product:</b> " + esc(o.item || "-") +
         "<br><b>Details:</b> " + esc(o.details || "-") +
