@@ -80,9 +80,13 @@ const card=document.createElement("div");
 card.className="order";
 const name=document.createElement("b");
 name.textContent="Order: "+order.id;
+const address=document.createElement("p");
+address.textContent="Delivery Address: "+(d.deliveryAddress||"Not Provided");
+
 const status=document.createElement("p");
 status.textContent="Status: "+(d.status||"Pending");
-card.append(name,status);
+
+card.append(name,address,status);
 area.appendChild(card);
 });
 },error=>{
