@@ -111,9 +111,13 @@
             });
 
             if (!user) {
-              alert("ऑर्डर करण्यासाठी आधी Login करा.");
-              window.location.href = "/account.html";
-              return;
+  alert(
+    "Firebase Login सापडत नाही.\n" +
+    "Auth Status: " + auth.currentUser + "\n" +
+    "कृपया Account मधून Logout करून पुन्हा Login करा."
+  );
+  return;
+            }
             }
 
             const name = document.getElementById("name").value.trim();
