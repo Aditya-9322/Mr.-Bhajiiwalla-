@@ -6,27 +6,110 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#176b3a">
 <title>My Dashboard | Mr. Bhajiiwalla</title>
+
 <style>
-body{font-family:Arial;background:#f4f8ef;margin:0;padding:20px;color:#173d25}
-.box{max-width:600px;margin:20px auto;background:white;padding:22px;border-radius:18px}
+*{box-sizing:border-box}
+body{
+  font-family:Arial,sans-serif;
+  background:#f4f8ef;
+  margin:0;
+  padding:16px;
+  color:#173d25
+}
+.box{
+  max-width:650px;
+  margin:15px auto;
+  background:white;
+  padding:20px;
+  border-radius:18px
+}
 h2{color:#176b3a}
-.info{background:#f1f7ef;padding:14px;border-radius:10px;margin:10px 0}
-.order{border:1px solid #ddd;padding:13px;border-radius:10px;margin:10px 0}
-button{background:#176b3a;color:white;border:0;padding:12px 18px;border-radius:9px}
+.info{
+  background:#f1f7ef;
+  padding:14px;
+  border-radius:10px;
+  margin:10px 0;
+  line-height:1.8
+}
+.order,.coupon{
+  border:1px solid #ddd;
+  padding:15px;
+  border-radius:12px;
+  margin:12px 0
+}
+.wallet{
+  background:#176b3a;
+  color:white;
+  padding:20px;
+  border-radius:15px;
+  margin:15px 0
+}
+.wallet h3{margin:0 0 8px}
+.points{
+  font-size:32px;
+  font-weight:bold
+}
+.scratch{
+  background:linear-gradient(135deg,#f6d365,#fda085);
+  color:#49310a;
+  padding:22px;
+  border-radius:14px;
+  text-align:center;
+  margin:12px 0
+}
+.scratch button{
+  background:#176b3a;
+  color:white;
+  border:0;
+  padding:13px 20px;
+  border-radius:9px;
+  font-weight:bold;
+  width:100%;
+  margin-top:12px
+}
+button{
+  background:#176b3a;
+  color:white;
+  border:0;
+  padding:12px 18px;
+  border-radius:9px;
+  cursor:pointer
+}
+.small{font-size:13px;color:#666}
+#message{color:#b42318}
 </style>
 </head>
+
 <body>
 <div class="box">
+
 <h2>🥦 My Dashboard</h2>
 <p>Welcome to Mr. Bhajiiwalla!</p>
 
 <h3>My Profile</h3>
 <div class="info" id="profile">Loading profile...</div>
 
-<h3>My Orders</h3>
+<div class="wallet">
+  <h3>🎁 My Cashback Wallet</h3>
+  <div class="points" id="walletPoints">₹0</div>
+  <p>Available Cashback Points</p>
+  <p class="small" style="color:white">
+    1 Point = ₹1 Cashback | Minimum Order ₹200
+  </p>
+</div>
+
+<h3>🎟️ My Scratch Coupons</h3>
+<p class="small">
+  ₹100 किंवा त्यापेक्षा जास्त बिल, Delivered Order आणि Paid Payment वर Coupon मिळेल.
+</p>
+<div id="coupons">Coupons तपासत आहे...</div>
+
+<h3>📦 My Orders</h3>
 <div id="orders">Loading orders...</div>
 
+<p id="message"></p>
 <button onclick="logout()">Logout</button>
+
 </div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
@@ -35,77 +118,220 @@ button{background:#176b3a;color:white;border:0;padding:12px 18px;border-radius:9
 
 <script>
 const config={
-apiKey:"AIzaSyCrvVRji5mACS7ZJ6WQ4UBeYl-_zyM1rHE",
-authDomain:"mr-bhajiiwalla.firebaseapp.com",
-projectId:"mr-bhajiiwalla",
-storageBucket:"mr-bhajiiwalla.firebasestorage.app",
-messagingSenderId:"702670193573",
-appId:"1:702670193573:web:370d2f0acc330a5b0f1e4c"
+  apiKey:"AIzaSyCrvVRji5mACS7ZJ6WQ4UBeYl-_zyM1rHE",
+  authDomain:"mr-bhajiiwalla.firebaseapp.com",
+  projectId:"mr-bhajiiwalla",
+  storageBucket:"mr-bhajiiwalla.firebasestorage.app",
+  messagingSenderId:"702670193573",
+  appId:"1:702670193573:web:370d2f0acc330a5b0f1e4c"
 };
 
-firebase.initializeApp(config);
+if(!firebase.apps.length) firebase.initializeApp(config);
+
 const auth=firebase.auth();
 const db=firebase.firestore();
 
+let currentUser=null;
+
 auth.onAuthStateChanged(async user=>{
-if(!user){
-window.location.href="/account.html";
-return;
-}
+  if(!user){
+    window.location.href="/account.html";
+    return;
+  }
 
-try{
-const doc=await db.collection("customers").doc(user.uid).get();
+  currentUser=user;
 
-if(doc.exists){
-const data=doc.data();
-document.getElementById("profile").innerHTML=
-"<b>Name:</b> "+safe(data.name)+
-"<br><b>Mobile:</b> "+safe(data.phone)+
-"<br><b>Email:</b> "+safe(data.email);
-}else{
-document.getElementById("profile").textContent="Profile not found.";
-}
-
-db.collection("orders").where("customerId","==",user.uid)
-.onSnapshot(snapshot=>{
-const area=document.getElementById("orders");
-area.innerHTML="";
-if(snapshot.empty){
-area.textContent="No orders yet.";
-return;
-}
-snapshot.forEach(order=>{
-const d=order.data();
-const card=document.createElement("div");
-card.className="order";
-const name=document.createElement("b");
-name.textContent="Order: "+order.id;
-const address=document.createElement("p");
-address.textContent="Delivery Address: "+(d.deliveryAddress||"Not Provided");
-
-const status=document.createElement("p");
-status.textContent="Status: "+(d.status||"Pending");
-
-card.append(name,address,status);
-area.appendChild(card);
-});
-},error=>{
-document.getElementById("orders").textContent="Orders unavailable: "+error.message;
-});
-}catch(e){
-document.getElementById("profile").textContent="Error: "+e.message;
-}
+  loadProfile();
+  loadOrders();
 });
 
 function safe(value){
-const el=document.createElement("span");
-el.textContent=value||"-";
-return el.innerHTML;
+  const el=document.createElement("span");
+  el.textContent=value||"-";
+  return el.innerHTML;
+}
+
+async function loadProfile(){
+  try{
+    const doc=await db.collection("customers")
+      .doc(currentUser.uid).get();
+
+    if(doc.exists){
+      const d=doc.data();
+
+      document.getElementById("profile").innerHTML=
+        "<b>Name:</b> "+safe(d.name)+
+        "<br><b>Mobile:</b> "+safe(d.phone)+
+        "<br><b>Email:</b> "+safe(d.email);
+
+      document.getElementById("walletPoints").textContent=
+        "₹"+Number(d.pointsBalance||0);
+    }else{
+      document.getElementById("profile").textContent=
+        "Profile not found.";
+    }
+  }catch(e){
+    document.getElementById("profile").textContent=e.message;
+  }
+}
+
+function loadOrders(){
+  db.collection("orders")
+    .where("customerId","==",currentUser.uid)
+    .onSnapshot(async snapshot=>{
+
+      const ordersArea=document.getElementById("orders");
+      const couponsArea=document.getElementById("coupons");
+
+      ordersArea.innerHTML="";
+      couponsArea.innerHTML="";
+
+      if(snapshot.empty){
+        ordersArea.textContent="No orders yet.";
+        couponsArea.textContent="अजून Coupon उपलब्ध नाही.";
+        return;
+      }
+
+      for(const order of snapshot.docs){
+        const d=order.data();
+
+        const card=document.createElement("div");
+        card.className="order";
+
+        const title=document.createElement("b");
+        title.textContent="Order: "+order.id;
+
+        const address=document.createElement("p");
+        address.textContent="Delivery Address: "+
+          (d.deliveryAddress||"Not Provided");
+
+        const status=document.createElement("p");
+        status.textContent="Status: "+(d.status||"Pending");
+
+        card.append(title,address,status);
+        ordersArea.appendChild(card);
+
+        const eligible=
+          d.status==="Delivered" &&
+          d.paymentStatus==="Paid" &&
+          Number(d.finalAmount)>=100 &&
+          d.couponStatus==="Available" &&
+          Number.isInteger(d.couponPoints);
+
+        if(eligible){
+          await showCoupon(order.id,d,couponsArea);
+        }
+      }
+
+      if(!couponsArea.children.length){
+        couponsArea.textContent=
+          "सध्या Scratch Coupon उपलब्ध नाही. पात्र Order पूर्ण झाल्यावर येथे दिसेल.";
+      }
+
+    },error=>{
+      document.getElementById("orders").textContent=
+        "Orders unavailable: "+error.message;
+    });
+}
+
+async function showCoupon(orderId,orderData,container){
+  const claimRef=db.collection("couponClaims").doc(orderId);
+
+  try{
+    const claim=await claimRef.get();
+
+    const card=document.createElement("div");
+    card.className="coupon";
+
+    const heading=document.createElement("h3");
+    heading.textContent="🎁 Scratch Coupon";
+
+    const info=document.createElement("p");
+    info.textContent="Order ID: "+orderId;
+
+    card.append(heading,info);
+
+    if(claim.exists){
+      const data=claim.data();
+
+      const status=document.createElement("p");
+      status.textContent=
+        data.status==="Approved"
+        ? "✅ Cashback Approved"
+        : data.status==="Rejected"
+        ? "❌ Claim Rejected"
+        : "⏳ Claim Admin Approval साठी Pending आहे.";
+
+      card.appendChild(status);
+
+      if(data.status==="Approved"){
+        const reward=document.createElement("h2");
+        reward.textContent="🎉 "+orderData.couponPoints+
+          " Points मिळाले!";
+        card.appendChild(reward);
+      }
+
+    }else{
+      const scratch=document.createElement("div");
+      scratch.className="scratch";
+
+      const message=document.createElement("h3");
+      message.textContent="🎉 तुमचा Scratch Coupon तयार आहे!";
+
+      const hidden=document.createElement("p");
+      hidden.textContent="खालील बटण दाबून Coupon उघडा.";
+
+      const button=document.createElement("button");
+      button.textContent="🎁 Scratch & Reveal";
+
+      button.onclick=async()=>{
+        button.disabled=true;
+        button.textContent="Coupon उघडत आहे...";
+
+        try{
+          await claimRef.set({
+            customerId:currentUser.uid,
+            orderId:orderId,
+            status:"Pending",
+            createdAt:firebase.firestore.FieldValue.serverTimestamp()
+          });
+
+          hidden.textContent=
+            "🎉 तुम्हाला "+orderData.couponPoints+
+            " Points मिळाले आहेत!";
+
+          button.textContent="Claim Submitted";
+
+          const pending=document.createElement("p");
+          pending.textContent=
+            "⏳ Admin Approval नंतर Points Wallet मध्ये जमा होतील.";
+          scratch.appendChild(pending);
+
+        }catch(e){
+          button.disabled=false;
+          button.textContent="पुन्हा प्रयत्न करा";
+          document.getElementById("message").textContent=
+            "Coupon Error: "+e.message;
+        }
+      };
+
+      scratch.append(message,hidden,button);
+      card.appendChild(scratch);
+    }
+
+    container.appendChild(card);
+
+  }catch(e){
+    console.error("Coupon Error:",e);
+  }
 }
 
 function logout(){
-auth.signOut().then(()=>window.location.href="/account.html");
+  auth.signOut().then(()=>{
+    window.location.href="/account.html";
+  });
 }
 </script>
+
 </body>
 </html>
