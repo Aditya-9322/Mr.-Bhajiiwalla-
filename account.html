@@ -75,7 +75,9 @@ name:name,phone:phone,email:email,
 createdAt:firebase.firestore.FieldValue.serverTimestamp()
 });
 }
-window.location.href="/";
+console.log("LOGIN UID:", auth.currentUser?.uid);
+console.log("PERSISTENCE:", await auth.getRedirectResult());
+  window.location.href="/";
 }catch(e){message.textContent=e.message;}
 };
 
