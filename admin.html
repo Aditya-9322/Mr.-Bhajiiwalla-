@@ -20,7 +20,29 @@ firebase.initializeApp(firebaseConfig);const auth=firebase.auth(),db=firebase.fi
 function message(t){$("message").textContent=t;$("message").style.display="block"}
 $("loginBtn").onclick=async()=>{try{await auth.signInWithEmailAndPassword($("email").value.trim(),$("password").value)}catch(e){message("Login Error: "+e.message)}};
 $("logout").onclick=()=>auth.signOut();
-auth.onAuthStateChanged(u=>{if(u){$("login").classList.add("hidden");$("app").classList.remove("hidden");$("logout").classList.remove("hidden");load();loadOrders()}else{$("login").classList.remove("hidden");$("app").classList.add("hidden");$("logout").classList.add("hidden")}});
+const OWNER_UID = "9dm4m4nUbFObmCbqjmbg3jBnZkd2";
+
+auth.onAuthStateChanged(async u => {
+  if (!u) {
+    $("login").classList.remove("hidden");
+    $("app").classList.add("hidden");
+    $("logout").classList.add("hidden");
+    return;
+  }
+
+  if (u.uid !== OWNER_UID) {
+    message("Access Denied! फक्त Admin ला परवानगी आहे.");
+    await auth.signOut();
+    return;
+  }
+
+  $("login").classList.add("hidden");
+  $("app").classList.remove("hidden");
+  $("logout").classList.remove("hidden");
+
+  load();
+  loadOrders();
+});
 document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));$("products").classList.toggle("hidden",b.dataset.tab!=="products");$("orders").classList.toggle("hidden",b.dataset.tab!=="orders")});
 function reset(){ $("form").reset();$("pid").value="";$("save").textContent="Product Save करा"}$("clear").onclick=reset;
 $("form").onsubmit=async e=>{e.preventDefault();const d={name:$("name").value.trim(),nameMarathi:$("mr").value.trim(),price:Number($("price").value),unit:$("unit").value,category:$("category").value,stock:$("stock").value==="true",updatedAt:firebase.firestore.FieldValue.serverTimestamp()};try{let id=$("pid").value;if(id)await db.collection("products").doc(id).update(d);else{d.createdAt=firebase.firestore.FieldValue.serverTimestamp();await db.collection("products").add(d)}reset();load();message("Product Save झाला!")}catch(x){message("Save Error: "+x.message)}};
