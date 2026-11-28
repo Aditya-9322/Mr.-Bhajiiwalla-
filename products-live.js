@@ -130,12 +130,13 @@
 
           const name = document.getElementById("name").value.trim();
           const phone = document.getElementById("phone").value.trim();
+          const address = document.getElementById("address").value.trim();
           const item = document.getElementById("item").value;
           const details = document.getElementById("details").value.trim();
 
-          if (!name || !phone) {
-            alert("नाव आणि मोबाईल नंबर भरा.");
-            return;
+          if (!name || !phone || !address) {
+  alert("नाव, मोबाईल नंबर आणि Delivery Address भरा.");
+  return;
           }
 
           if (!/^[6-9][0-9]{9}$/.test(phone)) {
@@ -149,6 +150,7 @@
             customerId: user.uid,
             customerName: name,
             customerPhone: phone,
+            deliveryAddress: address,
             customerEmail: user.email || "",
             item: item,
             details: details,
