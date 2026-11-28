@@ -6,7 +6,7 @@
     projectId: "mr-bhajiiwalla",
     storageBucket: "mr-bhajiiwalla.firebasestorage.app",
     messagingSenderId: "702670193573",
-    appId: "1:702670193573:web:370d2f0acc330a5b0f1e4c"
+    appId: "1:370d2f0acc330a5b0f1e4c"
   };
 
   const WHATSAPP_NUMBER = "919322106072";
@@ -16,7 +16,7 @@
       const script = document.createElement("script");
       script.src = src;
       script.onload = resolve;
-      script.onerror = () => reject(new Error("Firebase script load failed: " + src));
+      script.onerror = () => reject(new Error("Firebase script load failed"));
       document.head.appendChild(script);
     });
   }
@@ -27,9 +27,7 @@
         await loadScript("https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js");
       }
 
-      if (!firebase.apps.length) {
-        firebase.initializeApp(config);
-      }
+      if (!firebase.apps.length) firebase.initializeApp(config);
 
       if (!firebase.auth) {
         await loadScript("https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js");
@@ -41,6 +39,22 @@
 
       const auth = firebase.auth();
       const db = firebase.firestore();
+
+      // Wait until Firebase restores the saved login session
+      const authReady = new Promise((resolve, reject) => {
+        let unsubscribe = null;
+        unsubscribe = auth.onAuthStateChanged(
+          user => {
+            if (unsubscribe) unsubscribe();
+            console.log("AUTH RESTORED:", user ? user.uid : "Not logged in");
+            resolve(user);
+          },
+          error => {
+            if (unsubscribe) unsubscribe();
+            reject(error);
+          }
+        );
+      });
 
       // LIVE PRODUCTS
       db.collection("products").onSnapshot(snapshot => {
@@ -87,41 +101,25 @@
           card.append(emoji, tag, title, description, price, button);
           container.appendChild(card);
         });
-      }, error => {
-        console.error("Products Error:", error);
-      });
+      }, error => console.error("Products Error:", error));
 
-      // AUTH STATE
-      const authReady = new Promise((resolve, reject) => {
-  const unsubscribe = auth.onAuthStateChanged(
-    user => {
-      unsubscribe();
-      console.log("AUTH RESTORED:", user ? user.uid : "Not logged in");
-      resolve(user);
-    },
-    error => {
-      unsubscribe();
-      reject(error);
-    }
-  );
-});
       // ORDER FORM
       const form = document.getElementById("order");
-
       if (!form) return;
 
       form.addEventListener("submit", async function (e) {
         e.preventDefault();
 
-        const button = form.querySelector('button[type="submit"]');
-
-        if (button.disabled) return;
+        const submitButton = form.querySelector('button[type="submit"]');
+        if (submitButton && submitButton.disabled) return;
 
         try {
-          button.disabled = true;
-          button.textContent = "Login तपासत आहे...";
+          if (submitButton) {
+            submitButton.disabled = true;
+            submitButton.textContent = "Login तपासत आहे...";
+          }
 
-          // Firebase कडून सध्याचा Auth User मिळवा
+          // Wait for Firebase session restoration
           const user = await authReady;
 
           if (!user) {
@@ -145,7 +143,7 @@
             return;
           }
 
-          button.textContent = "ऑर्डर सेव्ह होत आहे...";
+          if (submitButton) submitButton.textContent = "ऑर्डर सेव्ह होत आहे...";
 
           const orderData = {
             customerId: user.uid,
@@ -172,18 +170,18 @@
 
           alert("ऑर्डर यशस्वीरीत्या सेव्ह झाली!\nOrder ID: " + orderRef.id);
 
-          const whatsappURL =
+          window.location.href =
             "https://wa.me/" + WHATSAPP_NUMBER +
             "?text=" + encodeURIComponent(message);
-
-          window.location.href = whatsappURL;
 
         } catch (error) {
           console.error("Order Error:", error);
           alert("ऑर्डर सेव्ह झाली नाही.\n" + error.message);
         } finally {
-          button.disabled = false;
-          button.textContent = "WhatsApp वर ऑर्डर पाठवा ↗";
+          if (submitButton) {
+            submitButton.disabled = false;
+            submitButton.textContent = "WhatsApp वर ऑर्डर पाठवा ↗";
+          }
         }
       });
 
