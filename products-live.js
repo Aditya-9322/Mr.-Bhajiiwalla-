@@ -9,7 +9,7 @@
     appId: "1:702670193573:web:370d2f0acc330a5b0f1e4c"
   };
 
-  const WHATSAPP_NUMBER = "91XXXXXXXXXX";
+  const WHATSAPP_NUMBER = "919322106072";
 
   function load(src) {
     return new Promise((resolve, reject) => {
