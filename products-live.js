@@ -34,6 +34,17 @@
       const auth = firebase.auth();
       const db = firebase.firestore();
 
+      // Firebase Login Session restore होण्याची वाट पाहा
+      let resolveAuthReady;
+
+      const authReady = new Promise(resolve => {
+        resolveAuthReady = resolve;
+      });
+
+      auth.onAuthStateChanged(user => {
+        resolveAuthReady(user);
+      });
+
       // LIVE PRODUCTS
       db.collection("products").onSnapshot(snapshot => {
         const container = document.querySelector("#products .cards");
@@ -80,36 +91,43 @@
         });
       });
 
-      // SAVE CUSTOMER ORDER
+      // CUSTOMER ORDER
       const form = document.getElementById("order");
 
       if (form) {
         form.addEventListener("submit", async function (e) {
           e.preventDefault();
 
-          const user = auth.currentUser;
-
-          if (!user) {
-            alert("ऑर्डर करण्यासाठी आधी Login करा.");
-            window.location.href = "/account.html";
-            return;
-          }
-
-          const name = document.getElementById("name").value.trim();
-          const phone = document.getElementById("phone").value.trim();
-          const item = document.getElementById("item").value;
-          const details = document.getElementById("details").value.trim();
-
-          if (!name || !phone) {
-            alert("नाव आणि मोबाईल नंबर भरा.");
-            return;
-          }
-
           const submitButton = form.querySelector('button[type="submit"]');
-          submitButton.disabled = true;
-          submitButton.textContent = "ऑर्डर सेव्ह होत आहे...";
 
           try {
+            // Login session restore होईपर्यंत थांबा
+            const user = await authReady;
+
+            if (!user) {
+              alert("ऑर्डर करण्यासाठी आधी Login करा.");
+              window.location.href = "/account.html";
+              return;
+            }
+
+            const name = document.getElementById("name").value.trim();
+            const phone = document.getElementById("phone").value.trim();
+            const item = document.getElementById("item").value;
+            const details = document.getElementById("details").value.trim();
+
+            if (!name || !phone) {
+              alert("नाव आणि मोबाईल नंबर भरा.");
+              return;
+            }
+
+            if (!/^[6-9]\d{9}$/.test(phone)) {
+              alert("कृपया योग्य 10 अंकी मोबाईल नंबर भरा.");
+              return;
+            }
+
+            submitButton.disabled = true;
+            submitButton.textContent = "ऑर्डर सेव्ह होत आहे...";
+
             const order = {
               customerId: user.uid,
               customerName: name,
@@ -124,11 +142,6 @@
             const result = await db.collection("orders").add(order);
 
             alert("तुमची ऑर्डर सेव्ह झाली! Order ID: " + result.id);
-
-            if (WHATSAPP_NUMBER.includes("X")) {
-              alert("WhatsApp सुरू करण्यासाठी दुकानाचा नंबर सेट करणे बाकी आहे.");
-              return;
-            }
 
             const message =
               "नमस्कार Mr. Bhajiiwalla!\n" +
@@ -146,8 +159,10 @@
             console.error("Order Error:", error);
             alert("ऑर्डर सेव्ह झाली नाही: " + error.message);
           } finally {
-            submitButton.disabled = false;
-            submitButton.textContent = "WhatsApp वर ऑर्डर पाठवा ↗";
+            if (submitButton) {
+              submitButton.disabled = false;
+              submitButton.textContent = "WhatsApp वर ऑर्डर पाठवा ↗";
+            }
           }
         });
       }
@@ -165,3 +180,4 @@
   }
 })();
 
+  
