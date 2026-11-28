@@ -1,4 +1,5 @@
-const CACHE_NAME = "mr-bhajiiwalla-v1";
+
+const CACHE_NAME = "mr-bhajiiwalla-v2";
 
 const FILES_TO_CACHE = [
   "/",
@@ -33,6 +34,17 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
 
+  const url = new URL(event.request.url);
+
+  // Firebase आणि JavaScript files नेहमी Network मधून घ्या
+  if (
+    url.origin !== self.location.origin ||
+    url.pathname.endsWith(".js")
+  ) {
+    event.respondWith(fetch(event.request));
+    return;
+  }
+
   event.respondWith(
     fetch(event.request)
       .then((response) => {
@@ -44,8 +56,10 @@ self.addEventListener("fetch", (event) => {
         }
         return response;
       })
-      .catch(() => caches.match(event.request).then(
-        (cached) => cached || caches.match("/")
-      ))
+      .catch(() =>
+        caches.match(event.request).then(
+          (cached) => cached || caches.match("/")
+        )
+      )
   );
 });
