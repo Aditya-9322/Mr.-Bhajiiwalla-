@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#176b3a">
+<title>Customer Login | Mr. Bhajiiwalla</title>
+<style>
+body{font-family:Arial,sans-serif;background:#f4f8ef;margin:0;padding:20px;color:#173d25}
+.box{max-width:420px;margin:35px auto;background:white;padding:25px;border-radius:20px}
+h2{text-align:center}
+input{width:100%;padding:13px;margin:8px 0;border:1px solid #ddd;border-radius:9px;box-sizing:border-box}
+button{width:100%;padding:14px;background:#176b3a;color:white;border:0;border-radius:9px;margin-top:12px;font-weight:bold}
+.switch{text-align:center;color:#176b3a;cursor:pointer;margin-top:18px}
+#message{font-size:13px;color:#b42318}
+</style>
+</head>
+<body>
+<div class="box">
+<h2>🥦 Mr. Bhajiiwalla</h2>
+<h3 id="heading">Create Customer Account</h3>
+<div id="registerFields">
+<input id="name" placeholder="तुमचे पूर्ण नाव">
+<input id="phone" placeholder="Mobile Number" type="tel">
+</div>
+<input id="email" type="email" placeholder="Email Address">
+<input id="password" type="password" placeholder="Password">
+<button id="submit">Register</button>
+<p class="switch" id="toggle">Already have an account? Login</p>
+<p id="message"></p>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+<script>
+const config={
+apiKey:"AIzaSyAF1I-gqvSYR84G9CTfiQ6oHcjVjPqt5wY",
+authDomain:"mr-bhajiiwalla.firebaseapp.com",
+projectId:"mr-bhajiiwalla",
+storageBucket:"mr-bhajiiwalla.firebasestorage.app",
+messagingSenderId:"702670193573",
+appId:"1:702670193573:web:370d2f0acc330a5b0f1e4c"
+};
+firebase.initializeApp(config);
+const auth=firebase.auth();
+const db=firebase.firestore();
+let loginMode=false;
+
+document.getElementById("toggle").onclick=()=>{
+loginMode=!loginMode;
+document.getElementById("heading").textContent=loginMode?"Customer Login":"Create Customer Account";
+document.getElementById("registerFields").style.display=loginMode?"none":"block";
+document.getElementById("submit").textContent=loginMode?"Login":"Register";
+document.getElementById("toggle").textContent=loginMode?"New customer? Create account":"Already have an account? Login";
+document.getElementById("message").textContent="";
+};
+
+document.getElementById("submit").onclick=async()=>{
+const email=document.getElementById("email").value.trim();
+const password=document.getElementById("password").value;
+const message=document.getElementById("message");
+message.textContent="";
+try{
+if(loginMode){
+await auth.signInWithEmailAndPassword(email,password);
+}else{
+const name=document.getElementById("name").value.trim();
+const phone=document.getElementById("phone").value.trim();
+if(!name||!phone)throw new Error("नाव आणि Mobile Number भरा.");
+if(password.length<6)throw new Error("Password किमान 6 अक्षरांचा हवा.");
+const result=await auth.createUserWithEmailAndPassword(email,password);
+await db.collection("customers").doc(result.user.uid).set({
+name:name,phone:phone,email:email,
+createdAt:firebase.firestore.FieldValue.serverTimestamp()
+});
+}
+window.location.href="/";
+}catch(e){message.textContent=e.message;}
+};
+
+auth.onAuthStateChanged(user=>{
+if(user)window.location.href="/";
+});
+</script>
+</body>
+</html>
