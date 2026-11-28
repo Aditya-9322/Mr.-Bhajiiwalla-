@@ -110,8 +110,42 @@ function loadOrders() {
         select.disabled = false;
       };
 
-      card.append(info, select);
-      area.appendChild(card);
+      
+if ((o.status || "Pending") === "Delivered") {
+  const notify = document.createElement("button");
+  notify.textContent = "WhatsApp वर सूचना पाठवा";
+
+  notify.onclick = () => {
+    let phone = String(o.customerPhone || "").replace(/\D/g, "");
+
+    if (phone.length === 10) {
+      phone = "91" + phone;
+    }
+
+    if (phone.length !== 12 || !phone.startsWith("91")) {
+      alert("ग्राहकाचा मोबाईल नंबर योग्य नाही.");
+      return;
+    }
+
+    const msg =
+      "नमस्कार " + (o.customerName || "ग्राहक") + "! 🥦\n\n" +
+      "तुमची Mr. Bhajiiwalla ऑर्डर Delivered झाली आहे. ✅\n" +
+      "Order ID: " + doc.id + "\n\n" +
+      "आमच्याकडून खरेदी केल्याबद्दल धन्यवाद! ❤️";
+
+    window.open(
+      "https://wa.me/" + phone + "?text=" + encodeURIComponent(msg),
+      "_blank"
+    );
+  };
+
+  card.append(info, select, notify);
+} else {
+  card.append(info, select);
+}
+
+area.appendChild(card);
+      
     });
 
   }, error => {
