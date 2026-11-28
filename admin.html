@@ -11,7 +11,7 @@
 <div id="orders" class="panel hidden"><h2>Customer Orders</h2><p class="muted">सध्या ग्राहकांची ऑर्डर वेबसाइटवरून WhatsApp ला जाते. Firestore Orders जोडल्यावर इथे दिसतील.</p><div id="orderList">अजून Firestore Orders जोडलेले नाहीत.</div></div></section></main>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
 <script>
-const firebaseConfig={apiKey:"AIzaSyAF1I-gqvSYR84G9CTfiQ6oHcjVjPqt5wY",authDomain:"mr-bhajiiwalla.firebaseapp.com",projectId:"mr-bhajiiwalla",storageBucket:"mr-bhajiiwalla.firebasestorage.app",messagingSenderId:"702670193573",appId:"1:702670193573:web:370d2f0acc330a5b0f1e4c"};
+const firebaseConfig={apiKey:"AIzaSyCrvVRji5mACS7ZJ6WQ4UBeYl-_zyM1rHE",authDomain:"mr-bhajiiwalla.firebaseapp.com",projectId:"mr-bhajiiwalla",storageBucket:"mr-bhajiiwalla.firebasestorage.app",messagingSenderId:"702670193573",appId:"1:702670193573:web:370d2f0acc330a5b0f1e4c"};
 firebase.initializeApp(firebaseConfig);const auth=firebase.auth(),db=firebase.firestore(),$=id=>document.getElementById(id);
 function message(t){$("message").textContent=t;$("message").style.display="block"}
 $("loginBtn").onclick=async()=>{try{await auth.signInWithEmailAndPassword($("email").value.trim(),$("password").value)}catch(e){message("Login Error: "+e.message)}};
