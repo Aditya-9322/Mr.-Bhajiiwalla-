@@ -44,6 +44,13 @@ appId:"1:702670193573:web:370d2f0acc330a5b0f1e4c"
 };
 firebase.initializeApp(config);
 const auth=firebase.auth();
+auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL)
+.then(() => {
+  console.log("Login persistence enabled");
+})
+.catch(error => {
+  console.error("Persistence Error:", error);
+});
 const db=firebase.firestore();
 let loginMode=false;
 
