@@ -1,289 +1,684 @@
-<!doctype html>
-<html lang="mr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#176b3a"><title>GreenCEO | Mr. Bhajiiwalla</title>
+
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#176b3a">
+<title>GreenCEO | Mr. Bhajiiwalla</title>
+
 <style>
-:root{--g:#176b3a;--d:#0d3d25;--bg:#f4f7f1;--line:#e2e9df}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#1c2a20;font-family:system-ui,sans-serif}header{background:var(--d);color:white;padding:18px;display:flex;justify-content:space-between;align-items:center}header b{font-size:20px}main{max-width:950px;margin:22px auto;padding:0 14px}.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}h1,h2{color:var(--d)}label{display:block;font-weight:700;font-size:13px;margin:10px 0 5px}input,select{width:100%;padding:12px;border:1px solid #ccd8ca;border-radius:9px;font:inherit}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}button{border:0;border-radius:9px;padding:11px 15px;background:var(--g);color:white;font-weight:800;margin:10px 5px 0 0}button.secondary{background:#eaf3e5;color:var(--d)}button.danger{background:#b42318}.hidden{display:none!important}.muted{color:#65736a;font-size:13px}.tabs{display:flex;gap:8px;flex-wrap:wrap}.tabs button{background:#eaf3e5;color:var(--d)}.tabs button.active{background:var(--g);color:white}table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;padding:10px 6px;border-bottom:1px solid var(--line)}#message{padding:10px;background:#fff4d6;border-radius:9px;display:none;margin-bottom:12px}@media(max-width:600px){.grid{grid-template-columns:1fr}table{font-size:12px}}
-</style></head><body>
-<header><b>🥦 GreenCEO <small style="display:block;font-size:10px;color:#d8f36a">MR. BHAJIIWALLA • OWNER PANEL</small></b><button id="logout" class="secondary hidden">Logout</button></header>
-<main><div id="message"></div>
-<section id="login" class="panel"><h1>GreenCEO Login 🔐</h1><p class="muted">Firebase मध्ये तयार केलेल्या Email आणि Password ने Login कर.</p><label>Email</label><input id="email" type="email" autocomplete="username"><label>Password</label><input id="password" type="password" autocomplete="current-password"><button id="loginBtn">Login करा</button></section>
-<section id="app" class="hidden"><div class="panel"><h1>Welcome, GreenCEO 👑</h1><div class="tabs"><button class="active" data-tab="products">Products</button><button data-tab="orders">Orders</button></div></div>
-<div id="products" class="panel"><h2>Product Management</h2><form id="form"><input id="pid" type="hidden"><div class="grid"><div><label>Product Name</label><input id="name" required placeholder="Tomato"></div><div><label>मराठी नाव</label><input id="mr" required placeholder="टोमॅटो"></div><div><label>Price (₹)</label><input id="price" type="number" min="0" step=".01" required></div><div><label>Unit</label><select id="unit"><option>kg</option><option>piece</option><option>box</option><option>pack</option></select></div><div><label>Category</label><select id="category"><option>Vegetable</option><option>Fruit</option><option>Ready-to-Cook</option><option>Combo</option></select></div><div><label>Stock</label><select id="stock"><option value="true">Available</option><option value="false">Out of stock</option></select></div></div><button type="submit" id="save">Product Save करा</button><button type="button" id="clear" class="secondary">Clear</button></form><h2 style="margin-top:25px">तुझे Products</h2><div style="overflow-x:auto"><table><thead><tr><th>Product</th><th>Price</th><th>Stock</th><th>Action</th></tr></thead><tbody id="list"><tr><td colspan="4">Loading...</td></tr></tbody></table></div></div>
+:root{--g:#176b3a;--d:#0d3d25;--bg:#f4f7f1;--line:#e2e9df}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#1c2a20;font-family:system-ui,sans-serif}
+header{background:var(--d);color:white;padding:18px;display:flex;justify-content:space-between;align-items:center}
+header b{font-size:20px}
+main{max-width:950px;margin:22px auto;padding:0 14px}
+.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
+h1,h2{color:var(--d)}
+label{display:block;font-weight:700;font-size:13px;margin:10px 0 5px}
+input,select{width:100%;padding:12px;border:1px solid #ccd8ca;border-radius:9px;font:inherit}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{border:0;border-radius:9px;padding:11px 15px;background:var(--g);color:white;font-weight:800;margin:10px 5px 0 0;cursor:pointer}
+button.secondary{background:#eaf3e5;color:var(--d)}
+button.danger{background:#b42318}
+button:disabled{opacity:.55;cursor:not-allowed}
+.hidden{display:none!important}
+.muted{color:#65736a;font-size:13px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tabs button{background:#eaf3e5;color:var(--d)}
+.tabs button.active{background:var(--g);color:white}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{text-align:left;padding:10px 6px;border-bottom:1px solid var(--line)}
+#message{padding:10px;background:#fff4d6;border-radius:9px;display:none;margin-bottom:12px}
+.orderCard,.claimCard{border:1px solid #ddd;border-radius:12px;padding:14px;margin:12px 0;background:#fff}
+.claimCard{border-left:5px solid #d6a82e}
+@media(max-width:600px){.grid{grid-template-columns:1fr}table{font-size:12px}}
+</style>
+</head>
+
+<body>
+<header>
+<b>🥦 GreenCEO
+<small style="display:block;font-size:10px;color:#d8f36a">MR. BHAJIIWALLA • OWNER PANEL</small>
+</b>
+<button id="logout" class="secondary hidden">Logout</button>
+</header>
+
+<main>
+<div id="message"></div>
+
+<section id="login" class="panel">
+<h1>GreenCEO Login 🔐</h1>
+<p class="muted">Firebase Email आणि Password ने Login कर.</p>
+<label>Email</label>
+<input id="email" type="email" autocomplete="username">
+<label>Password</label>
+<input id="password" type="password" autocomplete="current-password">
+<button id="loginBtn">Login करा</button>
+</section>
+
+<section id="app" class="hidden">
+
+<div class="panel">
+<h1>Welcome, GreenCEO 👑</h1>
+<div class="tabs">
+<button class="active" data-tab="products">Products</button>
+<button data-tab="orders">Orders</button>
+<button data-tab="claims">🎁 Scratch Claims</button>
+</div>
+</div>
+
+<div id="products" class="panel">
+<h2>Product Management</h2>
+
+<form id="form">
+<input id="pid" type="hidden">
+
+<div class="grid">
+<div><label>Product Name</label><input id="name" required placeholder="Tomato"></div>
+<div><label>मराठी नाव</label><input id="mr" required placeholder="टोमॅटो"></div>
+<div><label>Price (₹)</label><input id="price" type="number" min="0" step=".01" required></div>
+<div>
+<label>Unit</label>
+<select id="unit">
+<option>kg</option><option>piece</option><option>box</option><option>pack</option>
+</select>
+</div>
+<div>
+<label>Category</label>
+<select id="category">
+<option>Vegetable</option><option>Fruit</option><option>Ready-to-Cook</option><option>Combo</option>
+</select>
+</div>
+<div>
+<label>Stock</label>
+<select id="stock">
+<option value="true">Available</option><option value="false">Out of stock</option>
+</select>
+</div>
+</div>
+
+<button type="submit" id="save">Product Save करा</button>
+<button type="button" id="clear" class="secondary">Clear</button>
+</form>
+
+<h2 style="margin-top:25px">तुझे Products</h2>
+<div style="overflow-x:auto">
+<table>
+<thead><tr><th>Product</th><th>Price</th><th>Stock</th><th>Action</th></tr></thead>
+<tbody id="list"><tr><td colspan="4">Loading...</td></tr></tbody>
+</table>
+</div>
+</div>
+
 <div id="orders" class="panel hidden">
 <h2>Customer Orders</h2>
 <p class="muted">ग्राहकांच्या Live Orders येथे दिसतील.</p>
 <div id="orderList">Orders Loading...</div>
-</div></section></main>
-<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+</div>
+
+<div id="claims" class="panel hidden">
+<h2>🎁 Scratch Coupon Claims</h2>
+<p class="muted">
+Customer ने Scratch Coupon उघडून पाठवलेले Claims येथे दिसतील.
+Approve केल्यावरच Cashback Wallet मध्ये Points जमा होतील.
+</p>
+<div id="claimList">Claims Loading...</div>
+</div>
+
+</section>
+</main>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+
 <script>
-const firebaseConfig={apiKey:"AIzaSyCrvVRji5mACS7ZJ6WQ4UBeYl-_zyM1rHE",authDomain:"mr-bhajiiwalla.firebaseapp.com",projectId:"mr-bhajiiwalla",storageBucket:"mr-bhajiiwalla.firebasestorage.app",messagingSenderId:"702670193573",appId:"1:702670193573:web:370d2f0acc330a5b0f1e4c"};
-firebase.initializeApp(firebaseConfig);const auth=firebase.auth(),db=firebase.firestore(),$=id=>document.getElementById(id);
-function message(t){$("message").textContent=t;$("message").style.display="block"}
-$("loginBtn").onclick=async()=>{try{await auth.signInWithEmailAndPassword($("email").value.trim(),$("password").value)}catch(e){message("Login Error: "+e.message)}};
+const firebaseConfig={
+apiKey:"AIzaSyCrvVRji5mACS7ZJ6WQ4UBeYl-_zyM1rHE",
+authDomain:"mr-bhajiiwalla.firebaseapp.com",
+projectId:"mr-bhajiiwalla",
+storageBucket:"mr-bhajiiwalla.firebasestorage.app",
+messagingSenderId:"702670193573",
+appId:"1:702670193573:web:370d2f0acc330a5b0f1e4c"
+};
+
+if(!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+
+const auth=firebase.auth();
+const db=firebase.firestore();
+const $=id=>document.getElementById(id);
+
+const OWNER_UID="9dm4m4nUbFObmCbqjmbg3jBnZkd2";
+
+function message(t){
+$("message").textContent=t;
+$("message").style.display="block";
+}
+
+$("loginBtn").onclick=async()=>{
+try{
+await auth.signInWithEmailAndPassword(
+$("email").value.trim(),
+$("password").value
+);
+}catch(e){
+message("Login Error: "+e.message);
+}
+};
+
 $("logout").onclick=()=>auth.signOut();
-const OWNER_UID = "9dm4m4nUbFObmCbqjmbg3jBnZkd2";
 
-auth.onAuthStateChanged(async u => {
-  if (!u) {
-    $("login").classList.remove("hidden");
-    $("app").classList.add("hidden");
-    $("logout").classList.add("hidden");
-    return;
-  }
+auth.onAuthStateChanged(async u=>{
+if(!u){
+$("login").classList.remove("hidden");
+$("app").classList.add("hidden");
+$("logout").classList.add("hidden");
+return;
+}
 
-  if (u.uid !== OWNER_UID) {
-    message("Access Denied! फक्त Admin ला परवानगी आहे.");
-    await auth.signOut();
-    return;
-  }
+if(u.uid!==OWNER_UID){
+message("Access Denied! फक्त Admin ला परवानगी आहे.");
+await auth.signOut();
+return;
+}
 
-  $("login").classList.add("hidden");
-  $("app").classList.remove("hidden");
-  $("logout").classList.remove("hidden");
+$("login").classList.add("hidden");
+$("app").classList.remove("hidden");
+$("logout").classList.remove("hidden");
 
-  load();
-  loadOrders();
+load();
+loadOrders();
+loadClaims();
 });
-document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));$("products").classList.toggle("hidden",b.dataset.tab!=="products");$("orders").classList.toggle("hidden",b.dataset.tab!=="orders")});
-function reset(){ $("form").reset();$("pid").value="";$("save").textContent="Product Save करा"}$("clear").onclick=reset;
-$("form").onsubmit=async e=>{e.preventDefault();const d={name:$("name").value.trim(),nameMarathi:$("mr").value.trim(),price:Number($("price").value),unit:$("unit").value,category:$("category").value,stock:$("stock").value==="true",updatedAt:firebase.firestore.FieldValue.serverTimestamp()};try{let id=$("pid").value;if(id)await db.collection("products").doc(id).update(d);else{d.createdAt=firebase.firestore.FieldValue.serverTimestamp();await db.collection("products").add(d)}reset();load();message("Product Save झाला!")}catch(x){message("Save Error: "+x.message)}};
-function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-let ordersUnsubscribe = null;
 
-function loadOrders() {
-  if (ordersUnsubscribe) ordersUnsubscribe();
+document.querySelectorAll("[data-tab]").forEach(b=>{
+b.onclick=()=>{
+document.querySelectorAll("[data-tab]").forEach(x=>
+x.classList.toggle("active",x===b)
+);
+$("products").classList.toggle("hidden",b.dataset.tab!=="products");
+$("orders").classList.toggle("hidden",b.dataset.tab!=="orders");
+$("claims").classList.toggle("hidden",b.dataset.tab!=="claims");
+};
+});
 
-  $("orderList").textContent = "Orders Loading...";
+function reset(){
+$("form").reset();
+$("pid").value="";
+$("save").textContent="Product Save करा";
+}
 
-  ordersUnsubscribe = db.collection("orders").onSnapshot(snapshot => {
-    const area = $("orderList");
-    area.innerHTML = "";
+$("clear").onclick=reset;
 
-    if (snapshot.empty) {
-      area.textContent = "अजून कोणतीही Order आलेली नाही.";
-      return;
-    }
+$("form").onsubmit=async e=>{
+e.preventDefault();
 
-    snapshot.forEach(doc => {
-      const o = doc.data();
-      const card = document.createElement("div");
+const d={
+name:$("name").value.trim(),
+nameMarathi:$("mr").value.trim(),
+price:Number($("price").value),
+unit:$("unit").value,
+category:$("category").value,
+stock:$("stock").value==="true",
+updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+};
 
-      card.style.cssText =
-        "border:1px solid #ddd;border-radius:12px;padding:14px;margin:12px 0;background:#fff";
+try{
+let id=$("pid").value;
 
-      const info = document.createElement("div");
-      info.innerHTML =
-        "<b>Order ID:</b> " + esc(doc.id) +
-        "<br><b>Customer:</b> " + esc(o.customerName || "-") +
-        "<br><b>Mobile:</b> " + esc(o.customerPhone || "-") +
-        "<br><b>Delivery Address:</b> " + esc(o.deliveryAddress || "Not Provided") +
-        "<br><b>Email:</b> " + esc(o.customerEmail || "-") +
-        "<br><b>Product:</b> " + esc(o.item || "-") +
-        "<br><b>Details:</b> " + esc(o.details || "-") +
-        "<br><b>Status:</b> " + esc(o.status || "Pending");
+if(id){
+await db.collection("products").doc(id).update(d);
+}else{
+d.createdAt=firebase.firestore.FieldValue.serverTimestamp();
+await db.collection("products").add(d);
+}
 
-      const select = document.createElement("select");
-      select.style.marginTop = "12px";
+reset();
+load();
+message("Product Save झाला!");
+}catch(x){
+message("Save Error: "+x.message);
+}
+};
 
-      ["Pending", "Accepted", "Preparing", "Delivered", "Cancelled"]
-        .forEach(status => {
-          const option = document.createElement("option");
-          option.value = status;
-          option.textContent = status;
-          if ((o.status || "Pending") === status) {
-            option.selected = true;
-          }
-          select.appendChild(option);
-        });
+function esc(s){
+return String(s??"").replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+}
 
-      select.onchange = async () => {
-        select.disabled = true;
-        try {
-          await db.collection("orders").doc(doc.id).update({
-            status: select.value,
-            statusUpdatedAt:
-              firebase.firestore.FieldValue.serverTimestamp()
-          });
-          message("Order Status अपडेट झाला!");
-        } catch (e) {
-          message("Error: " + e.message);
-        }
-        select.disabled = false;
-      };
+// PRODUCTS
+async function load(){
+try{
+let s=await db.collection("products").get();
+$("list").innerHTML="";
 
-      const paymentBox = document.createElement("div");
-      paymentBox.style.marginTop = "12px";
+if(s.empty){
+$("list").innerHTML='<tr><td colspan="4">Products नाहीत.</td></tr>';
+return;
+}
 
-      const amountLabel = document.createElement("label");
-      amountLabel.textContent = "Final Bill Amount (₹)";
-      
-      const amountInput = document.createElement("input");
-      amountInput.type = "number";
-      amountInput.min = "0";
-      amountInput.step = "0.01";
-      amountInput.placeholder = "उदा. 250";
-      amountInput.value = o.finalAmount ?? "";
+s.forEach(doc=>{
+let p=doc.data();
+let tr=document.createElement("tr");
 
-      const paymentLabel = document.createElement("label");
-      paymentLabel.textContent = "Payment Status";
+tr.innerHTML=`
+<td>${esc(p.nameMarathi||p.name)}<br><small>${esc(p.name)}</small></td>
+<td>₹${Number(p.price||0)} / ${esc(p.unit)}</td>
+<td>${p.stock?"Available":"Out"}</td>
+<td>
+<button class="secondary" data-edit="${doc.id}">Edit</button>
+<button class="danger" data-del="${doc.id}">Delete</button>
+</td>`;
 
-      const paymentSelect = document.createElement("select");
+$("list").appendChild(tr);
+});
 
-      ["Unpaid", "Paid"].forEach(status => {
-        const option = document.createElement("option");
-        option.value = status;
-        option.textContent = status;
-        if ((o.paymentStatus || "Unpaid") === status) {
-          option.selected = true;
-        }
-        paymentSelect.appendChild(option);
-      });
+document.querySelectorAll("[data-edit]").forEach(b=>
+b.onclick=()=>edit(b.dataset.edit)
+);
 
-      const savePayment = document.createElement("button");
-      savePayment.textContent = "Bill आणि Payment Save करा";
+document.querySelectorAll("[data-del]").forEach(b=>
+b.onclick=()=>del(b.dataset.del)
+);
 
-      savePayment.onclick = async () => {
-        const amount = Number(amountInput.value);
+}catch(e){
+message("Load Error: "+e.message);
+}
+}
 
-        if (!amountInput.value || !Number.isFinite(amount) || amount <= 0) {
-          alert("योग्य Final Bill Amount भरा.");
-          return;
-        }
+async function edit(id){
+let s=await db.collection("products").doc(id).get();
+let p=s.data();
 
-        savePayment.disabled = true;
+$("pid").value=id;
+$("name").value=p.name||"";
+$("mr").value=p.nameMarathi||"";
+$("price").value=p.price??0;
+$("unit").value=p.unit||"kg";
+$("category").value=p.category||"Vegetable";
+$("stock").value=String(p.stock!==false);
+$("save").textContent="Update Product";
 
-        try {
-          await db.collection("orders").doc(doc.id).update({
-            finalAmount: amount,
-            paymentStatus: paymentSelect.value,
-            paymentUpdatedAt:
-              firebase.firestore.FieldValue.serverTimestamp()
-          });
+window.scrollTo(0,0);
+}
 
-          message("Bill आणि Payment Status सेव्ह झाला!");
-        } catch (e) {
-          message("Save Error: " + e.message);
-        }
+async function del(id){
+if(confirm("हा Product delete करायचा?")){
+try{
+await db.collection("products").doc(id).delete();
+load();
+message("Product delete झाला");
+}catch(e){
+message("Delete Error: "+e.message);
+}
+}
+}
 
-        savePayment.disabled = false;
-      };
+// ORDERS
+let ordersUnsubscribe=null;
 
-      paymentBox.append(
-        amountLabel,
-        amountInput,
-        paymentLabel,
-        paymentSelect,
-        savePayment
-      );
-      
-      // SCRATCH COUPON GENERATION
-      if (
-        o.status === "Delivered" &&
-        o.paymentStatus === "Paid" &&
-        Number(o.finalAmount) >= 100 &&
-        !o.couponPoints
-      ) {
-        const couponButton = document.createElement("button");
-        couponButton.textContent = "🎁 Scratch Coupon तयार करा";
+function loadOrders(){
+if(ordersUnsubscribe) ordersUnsubscribe();
 
-        couponButton.onclick = async () => {
-          couponButton.disabled = true;
+$("orderList").textContent="Orders Loading...";
 
-          try {
-            const orderRef = db.collection("orders").doc(doc.id);
+ordersUnsubscribe=db.collection("orders").onSnapshot(snapshot=>{
+const area=$("orderList");
+area.innerHTML="";
 
-            await db.runTransaction(async transaction => {
-              const fresh = await transaction.get(orderRef);
+if(snapshot.empty){
+area.textContent="अजून कोणतीही Order आलेली नाही.";
+return;
+}
 
-              if (!fresh.exists) throw new Error("Order सापडली नाही.");
+snapshot.forEach(doc=>{
+const o=doc.data();
+const card=document.createElement("div");
+card.className="orderCard";
 
-              const data = fresh.data();
+const info=document.createElement("div");
+info.innerHTML=
+"<b>Order ID:</b> "+esc(doc.id)+
+"<br><b>Customer:</b> "+esc(o.customerName||"-")+
+"<br><b>Mobile:</b> "+esc(o.customerPhone||"-")+
+"<br><b>Delivery Address:</b> "+esc(o.deliveryAddress||"Not Provided")+
+"<br><b>Email:</b> "+esc(o.customerEmail||"-")+
+"<br><b>Product:</b> "+esc(o.item||"-")+
+"<br><b>Details:</b> "+esc(o.details||"-")+
+"<br><b>Status:</b> "+esc(o.status||"Pending");
 
-              if (
-                data.status !== "Delivered" ||
-                data.paymentStatus !== "Paid" ||
-                Number(data.finalAmount) < 100
-              ) {
-                throw new Error("Order पात्र नाही.");
-              }
+const select=document.createElement("select");
+select.style.marginTop="12px";
 
-              if (data.couponPoints) {
-                throw new Error("या Order साठी Coupon आधीच तयार आहे.");
-              }
+["Pending","Accepted","Preparing","Delivered","Cancelled"].forEach(status=>{
+const option=document.createElement("option");
+option.value=status;
+option.textContent=status;
+option.selected=(o.status||"Pending")===status;
+select.appendChild(option);
+});
 
-              const random = Math.random() * 100;
-              let points;
+select.onchange=async()=>{
+select.disabled=true;
+try{
+await db.collection("orders").doc(doc.id).update({
+status:select.value,
+statusUpdatedAt:firebase.firestore.FieldValue.serverTimestamp()
+});
+message("Order Status अपडेट झाला!");
+}catch(e){
+message("Error: "+e.message);
+}
+select.disabled=false;
+};
 
-              if (random < 70) points = 5;
-              else if (random < 90) points = 10;
-              else if (random < 96) points = 15;
-              else if (random < 98.5) points = 20;
-              else if (random < 99.5) points = 30;
-              else if (random < 99.9) points = 50;
-              else points = 70;
+const paymentBox=document.createElement("div");
+paymentBox.style.marginTop="12px";
 
-              transaction.update(orderRef, {
-                couponPoints: points,
-                couponCode: "MB-" + doc.id.slice(0, 8).toUpperCase(),
-                couponStatus: "Available",
-                couponCreatedAt:
-                  firebase.firestore.FieldValue.serverTimestamp()
-              });
-            });
+const amountLabel=document.createElement("label");
+amountLabel.textContent="Final Bill Amount (₹)";
 
-            message("Scratch Coupon तयार झाला! 🎉");
-          } catch (e) {
-            message("Coupon Error: " + e.message);
-          }
+const amountInput=document.createElement("input");
+amountInput.type="number";
+amountInput.min="0";
+amountInput.step=".01";
+amountInput.placeholder="उदा. 250";
+amountInput.value=o.finalAmount??"";
 
-          couponButton.disabled = false;
-        };
+const paymentLabel=document.createElement("label");
+paymentLabel.textContent="Payment Status";
 
-        paymentBox.appendChild(couponButton);
-            }
-      
-      
-if ((o.status || "Pending") === "Delivered") {
-  const notify = document.createElement("button");
-  notify.textContent = "WhatsApp वर सूचना पाठवा";
+const paymentSelect=document.createElement("select");
 
-  notify.onclick = () => {
-    let phone = String(o.customerPhone || "").replace(/\D/g, "");
+["Unpaid","Paid"].forEach(status=>{
+const option=document.createElement("option");
+option.value=status;
+option.textContent=status;
+option.selected=(o.paymentStatus||"Unpaid")===status;
+paymentSelect.appendChild(option);
+});
 
-    if (phone.length === 10) {
-      phone = "91" + phone;
-    }
+const savePayment=document.createElement("button");
+savePayment.textContent="Bill आणि Payment Save करा";
 
-    if (phone.length !== 12 || !phone.startsWith("91")) {
-      alert("ग्राहकाचा मोबाईल नंबर योग्य नाही.");
-      return;
-    }
+savePayment.onclick=async()=>{
+const amount=Number(amountInput.value);
 
-    const msg =
-      "नमस्कार " + (o.customerName || "ग्राहक") + "! 🥦\n\n" +
-      "तुमची Mr. Bhajiiwalla ऑर्डर Delivered झाली आहे. ✅\n" +
-      "Order ID: " + doc.id + "\n\n" +
-      "आमच्याकडून खरेदी केल्याबद्दल धन्यवाद! ❤️";
+if(!amountInput.value||!Number.isFinite(amount)||amount<=0){
+alert("योग्य Final Bill Amount भरा.");
+return;
+}
 
-    window.open(
-      "https://wa.me/" + phone + "?text=" + encodeURIComponent(msg),
-      "_blank"
-    );
-  };
+savePayment.disabled=true;
 
-  card.append(info, select, paymentBox, notify);
-} else {
-  card.append(info, select, paymentBox);
+try{
+await db.collection("orders").doc(doc.id).update({
+finalAmount:amount,
+paymentStatus:paymentSelect.value,
+paymentUpdatedAt:firebase.firestore.FieldValue.serverTimestamp()
+});
+message("Bill आणि Payment Status सेव्ह झाला!");
+}catch(e){
+message("Save Error: "+e.message);
+}
+
+savePayment.disabled=false;
+};
+
+paymentBox.append(
+amountLabel,amountInput,paymentLabel,paymentSelect,savePayment
+);
+
+// SCRATCH COUPON GENERATION
+if(
+o.status==="Delivered"&&
+o.paymentStatus==="Paid"&&
+Number(o.finalAmount)>=100&&
+!o.couponPoints
+){
+const couponButton=document.createElement("button");
+couponButton.textContent="🎁 Scratch Coupon तयार करा";
+
+couponButton.onclick=async()=>{
+couponButton.disabled=true;
+
+try{
+const orderRef=db.collection("orders").doc(doc.id);
+
+await db.runTransaction(async transaction=>{
+const fresh=await transaction.get(orderRef);
+
+if(!fresh.exists) throw new Error("Order सापडली नाही.");
+
+const data=fresh.data();
+
+if(
+data.status!=="Delivered"||
+data.paymentStatus!=="Paid"||
+Number(data.finalAmount)<100
+){
+throw new Error("Order पात्र नाही.");
+}
+
+if(data.couponPoints){
+throw new Error("या Order साठी Coupon आधीच तयार आहे.");
+}
+
+const random=Math.random()*100;
+let points;
+
+if(random<70) points=5;
+else if(random<90) points=10;
+else if(random<96) points=15;
+else if(random<98.5) points=20;
+else if(random<99.5) points=30;
+else if(random<99.9) points=50;
+else points=70;
+
+transaction.update(orderRef,{
+couponPoints:points,
+couponCode:"MB-"+doc.id.slice(0,8).toUpperCase(),
+couponStatus:"Available",
+couponCreatedAt:firebase.firestore.FieldValue.serverTimestamp()
+});
+});
+
+message("Scratch Coupon तयार झाला! 🎉");
+
+}catch(e){
+message("Coupon Error: "+e.message);
+}
+
+couponButton.disabled=false;
+};
+
+paymentBox.appendChild(couponButton);
+}
+
+if((o.status||"Pending")==="Delivered"){
+const notify=document.createElement("button");
+notify.textContent="WhatsApp वर सूचना पाठवा";
+
+notify.onclick=()=>{
+let phone=String(o.customerPhone||"").replace(/\D/g,"");
+
+if(phone.length===10) phone="91"+phone;
+
+if(phone.length!==12||!phone.startsWith("91")){
+alert("ग्राहकाचा मोबाईल नंबर योग्य नाही.");
+return;
+}
+
+const msg=
+"नमस्कार "+(o.customerName||"ग्राहक")+"! 🥦\n\n"+
+"तुमची Mr. Bhajiiwalla ऑर्डर Delivered झाली आहे. ✅\n"+
+"Order ID: "+doc.id+"\n\n"+
+"आमच्याकडून खरेदी केल्याबद्दल धन्यवाद! ❤️";
+
+window.open(
+"https://wa.me/"+phone+"?text="+encodeURIComponent(msg),
+"_blank"
+);
+};
+
+card.append(info,select,paymentBox,notify);
+}else{
+card.append(info,select,paymentBox);
 }
 
 area.appendChild(card);
-      
-    });
+});
 
-  }, error => {
-    $("orderList").textContent = "Error: " + error.message;
-  });
+},error=>{
+$("orderList").textContent="Error: "+error.message;
+});
 }
-async function load(){try{let s=await db.collection("products").get();$("list").innerHTML="";if(s.empty){$("list").innerHTML='<tr><td colspan="4">Products नाहीत.</td></tr>';return}s.forEach(doc=>{let p=doc.data(),tr=document.createElement("tr");tr.innerHTML=`<td>${esc(p.nameMarathi||p.name)}<br><small>${esc(p.name)}</small></td><td>₹${Number(p.price||0)} / ${esc(p.unit)}</td><td>${p.stock?"Available":"Out"}</td><td><button class="secondary" data-edit="${doc.id}">Edit</button><button class="danger" data-del="${doc.id}">Delete</button></td>`;$("list").appendChild(tr)});document.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>edit(b.dataset.edit));document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>del(b.dataset.del))}catch(e){message("Load Error: "+e.message)}}
-async function edit(id){let s=await db.collection("products").doc(id).get(),p=s.data();$("pid").value=id;$("name").value=p.name||"";$("mr").value=p.nameMarathi||"";$("price").value=p.price??0;$("unit").value=p.unit||"kg";$("category").value=p.category||"Vegetable";$("stock").value=String(p.stock!==false);$("save").textContent="Update Product";window.scrollTo(0,0)}
-async function del(id){if(confirm("हा Product delete करायचा?")){try{await db.collection("products").doc(id).delete();load();message("Product delete झाला")}catch(e){message("Delete Error: "+e.message)}}}
-</script></body></html>
+
+// SCRATCH CLAIMS
+let claimsUnsubscribe=null;
+
+function loadClaims(){
+if(claimsUnsubscribe) claimsUnsubscribe();
+
+$("claimList").textContent="Claims Loading...";
+
+claimsUnsubscribe=db.collection("couponClaims")
+.where("status","==","Pending")
+.onSnapshot(snapshot=>{
+const area=$("claimList");
+area.innerHTML="";
+
+if(snapshot.empty){
+area.textContent="सध्या कोणतेही Pending Claims नाहीत.";
+return;
+}
+
+snapshot.forEach(doc=>{
+const claim=doc.data();
+const card=document.createElement("div");
+card.className="claimCard";
+
+const details=document.createElement("div");
+details.innerHTML=
+"<b>Order ID:</b> "+esc(claim.orderId)+
+"<br><b>Customer ID:</b> "+esc(claim.customerId)+
+"<br><b>Claim Status:</b> Pending";
+
+const reward=document.createElement("p");
+reward.textContent="Coupon तपासत आहे...";
+
+const approve=document.createElement("button");
+approve.textContent="✅ Approve & Credit Points";
+
+approve.onclick=async()=>{
+if(!confirm("या Customer च्या Wallet मध्ये Points जमा करायचे?")) return;
+
+approve.disabled=true;
+approve.textContent="Processing...";
+
+try{
+await db.runTransaction(async transaction=>{
+
+// सर्व documents आधी Read करणे आवश्यक
+const claimRef=db.collection("couponClaims").doc(doc.id);
+const freshClaim=await transaction.get(claimRef);
+
+if(!freshClaim.exists) throw new Error("Claim सापडला नाही.");
+
+const c=freshClaim.data();
+
+if(c.status!=="Pending"){
+throw new Error("हा Claim आधीच Process झाला आहे.");
+}
+
+if(c.orderId!==doc.id||c.customerId!==claim.customerId){
+throw new Error("Claim माहिती जुळत नाही.");
+}
+
+const orderRef=db.collection("orders").doc(c.orderId);
+const orderSnap=await transaction.get(orderRef);
+
+if(!orderSnap.exists) throw new Error("Order सापडली नाही.");
+
+const o=orderSnap.data();
+
+if(
+o.customerId!==c.customerId||
+o.status!=="Delivered"||
+o.paymentStatus!=="Paid"||
+Number(o.finalAmount)<100||
+o.couponStatus!=="Available"||
+!Number.isInteger(o.couponPoints)||
+o.couponPoints<=0
+){
+throw new Error("Order किंवा Coupon पात्र नाही.");
+}
+
+const customerRef=db.collection("customers").doc(c.customerId);
+const customerSnap=await transaction.get(customerRef);
+
+if(!customerSnap.exists) throw new Error("Customer Profile सापडले नाही.");
+
+const oldBalance=Number(customerSnap.data().pointsBalance||0);
+
+if(!Number.isFinite(oldBalance)||oldBalance<0){
+throw new Error("Wallet Balance चुकीचा आहे.");
+}
+
+const newBalance=oldBalance+o.couponPoints;
+
+// Points जमा + Claim Approved + Coupon Redeemed
+transaction.update(customerRef,{
+pointsBalance:newBalance,
+walletUpdatedAt:firebase.firestore.FieldValue.serverTimestamp()
+});
+
+transaction.update(claimRef,{
+status:"Approved",
+approvedPoints:o.couponPoints,
+approvedAt:firebase.firestore.FieldValue.serverTimestamp()
+});
+
+transaction.update(orderRef,{
+couponStatus:"Redeemed",
+couponRedeemedAt:firebase.firestore.FieldValue.serverTimestamp()
+});
+
+});
+
+message("🎉 Claim Approved! Customer Wallet मध्ये Points जमा झाले.");
+
+}catch(e){
+message("Approval Error: "+e.message);
+approve.disabled=false;
+approve.textContent="पुन्हा प्रयत्न करा";
+}
+};
+
+db.collection("orders").doc(claim.orderId).get()
+.then(orderSnap=>{
+if(orderSnap.exists){
+const o=orderSnap.data();
+reward.textContent="Reward: "+(o.couponPoints||0)+" Points";
+}else{
+reward.textContent="Order सापडली नाही.";
+}
+})
+.catch(e=>{
+reward.textContent="Order Error: "+e.message;
+});
+
+card.append(details,reward,approve);
+area.appendChild(card);
+});
+
+},error=>{
+$("claimList").textContent="Claims Error: "+error.message;
+});
+}
+</script>
+</body>
+</html>
