@@ -101,13 +101,21 @@
           const submitButton = form.querySelector('button[type="submit"]');
 
           try {
-            // Login session restore होईपर्यंत थांबा
-            const user = await authReady;
+            const user = await new Promise((resolve) => {
+  let unsubscribe = auth.onAuthStateChanged((currentUser) => {
+    unsubscribe();
+    resolve(currentUser);
+  });
+});
 
-            if (!user) {
-              alert("ऑर्डर करण्यासाठी आधी Login करा.");
-              window.location.href = "/account.html";
-              return;
+console.log("ORDER AUTH USER:", user);
+console.log("ORDER AUTH UID:", user ? user.uid : "NULL");
+
+if (!user) {
+  alert("Login Session सापडली नाही. कृपया पुन्हा Login करा.");
+  window.location.href = "/account.html";
+  return;
+}
             }
 
             const name = document.getElementById("name").value.trim();
