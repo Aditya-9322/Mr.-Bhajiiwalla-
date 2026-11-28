@@ -1,6 +1,7 @@
+
 (function () {
   const config = {
-    apiKey: "AIzaSyAF1I-gqvSYR84G9CTfiQ6oHcjVjPqt5wY",
+    apiKey: "AIzaSyAF1I-gqvSYR84G9CTfiQ6OqHcjVjPqt5wY",
     authDomain: "mr-bhajiiwalla.firebaseapp.com",
     projectId: "mr-bhajiiwalla",
     storageBucket: "mr-bhajiiwalla.firebasestorage.app",
@@ -8,36 +9,51 @@
     appId: "1:702670193573:web:370d2f0acc330a5b0f1e4c"
   };
 
-  const load = src => new Promise((resolve, reject) => {
-    const s = document.createElement("script");
-    s.src = src;
-    s.onload = resolve;
-    s.onerror = reject;
-    document.head.appendChild(s);
-  });
+  const WHATSAPP_NUMBER = "91XXXXXXXXXX";
+
+  function load(src) {
+    return new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = src;
+      script.onload = resolve;
+      script.onerror = reject;
+      document.head.appendChild(script);
+    });
+  }
 
   async function start() {
     try {
       await load("https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js");
+      await load("https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js");
       await load("https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js");
 
-      if (!firebase.apps.length) firebase.initializeApp(config);
+      if (!firebase.apps.length) {
+        firebase.initializeApp(config);
+      }
 
-      firebase.firestore().collection("products").onSnapshot(snapshot => {
+      const auth = firebase.auth();
+      const db = firebase.firestore();
+
+      // LIVE PRODUCTS
+      db.collection("products").onSnapshot(snapshot => {
         const container = document.querySelector("#products .cards");
         if (!container) return;
 
+        container.innerHTML = "";
+
         if (snapshot.empty) {
-          container.innerHTML = "<p>सध्या Products उपलब्ध नाहीत.</p>";
+          container.textContent = "सध्या Products उपलब्ध नाहीत.";
           return;
         }
-
-        container.innerHTML = "";
 
         snapshot.forEach(doc => {
           const p = doc.data();
           const card = document.createElement("article");
           card.className = "card";
+
+          const emoji = document.createElement("div");
+          emoji.className = "emoji";
+          emoji.textContent = "🥬";
 
           const title = document.createElement("h3");
           title.textContent = p.nameMarathi || p.name || "Product";
@@ -46,29 +62,99 @@
           tag.className = "tag";
           tag.textContent = p.stock === false ? "Out of Stock" : "उपलब्ध";
 
-          const price = document.createElement("p");
-          price.textContent = "₹" + (p.price || 0) + " / " + (p.unit || "kg");
-
           const description = document.createElement("p");
           description.textContent = p.stock === false
             ? "सध्या उपलब्ध नाही."
             : "ताजे उत्पादन — रोजच्या वापरासाठी.";
+
+          const price = document.createElement("p");
+          price.textContent = "₹" + (p.price || 0) + " / " + (p.unit || "kg");
 
           const button = document.createElement("a");
           button.className = "btn";
           button.href = "#order";
           button.textContent = p.stock === false ? "उपलब्ध नाही" : "ऑर्डर चौकशी";
 
-          const emoji = document.createElement("div");
-          emoji.className = "emoji";
-          emoji.textContent = "🥬";
-
           card.append(emoji, tag, title, description, price, button);
           container.appendChild(card);
         });
       });
+
+      // SAVE CUSTOMER ORDER
+      const form = document.getElementById("order");
+
+      if (form) {
+        form.addEventListener("submit", async function (e) {
+          e.preventDefault();
+
+          const user = auth.currentUser;
+
+          if (!user) {
+            alert("ऑर्डर करण्यासाठी आधी Login करा.");
+            window.location.href = "/account.html";
+            return;
+          }
+
+          const name = document.getElementById("name").value.trim();
+          const phone = document.getElementById("phone").value.trim();
+          const item = document.getElementById("item").value;
+          const details = document.getElementById("details").value.trim();
+
+          if (!name || !phone) {
+            alert("नाव आणि मोबाईल नंबर भरा.");
+            return;
+          }
+
+          const submitButton = form.querySelector('button[type="submit"]');
+          submitButton.disabled = true;
+          submitButton.textContent = "ऑर्डर सेव्ह होत आहे...";
+
+          try {
+            const order = {
+              customerId: user.uid,
+              customerName: name,
+              customerPhone: phone,
+              customerEmail: user.email || "",
+              item: item,
+              details: details,
+              status: "Pending",
+              createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            };
+
+            const result = await db.collection("orders").add(order);
+
+            alert("तुमची ऑर्डर सेव्ह झाली! Order ID: " + result.id);
+
+            if (WHATSAPP_NUMBER.includes("X")) {
+              alert("WhatsApp सुरू करण्यासाठी दुकानाचा नंबर सेट करणे बाकी आहे.");
+              return;
+            }
+
+            const message =
+              "नमस्कार Mr. Bhajiiwalla!\n" +
+              "Order ID: " + result.id + "\n" +
+              "नाव: " + name + "\n" +
+              "मोबाईल: " + phone + "\n" +
+              "उत्पादन: " + item + "\n" +
+              "माहिती: " + (details || "-");
+
+            window.location.href =
+              "https://wa.me/" + WHATSAPP_NUMBER +
+              "?text=" + encodeURIComponent(message);
+
+          } catch (error) {
+            console.error("Order Error:", error);
+            alert("ऑर्डर सेव्ह झाली नाही: " + error.message);
+          } finally {
+            submitButton.disabled = false;
+            submitButton.textContent = "WhatsApp वर ऑर्डर पाठवा ↗";
+          }
+        });
+      }
+
     } catch (error) {
       console.error("Firebase Error:", error);
+      alert("Website connection error. कृपया पुन्हा प्रयत्न करा.");
     }
   }
 
@@ -78,3 +164,4 @@
     start();
   }
 })();
+
