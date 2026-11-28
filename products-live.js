@@ -1,7 +1,7 @@
 
 (function () {
   const config = {
-    apiKey: "AIzaSyAF1I-gqvSYR84G9CTfiQ6OqHcjVjPqt5w",
+    apiKey: "AIzaSyCrvVRji5mACS7ZJ6WQ4UBeYl-_zyM1rHE",
     authDomain: "mr-bhajiiwalla.firebaseapp.com",
     projectId: "mr-bhajiiwalla",
     storageBucket: "mr-bhajiiwalla.firebasestorage.app",
