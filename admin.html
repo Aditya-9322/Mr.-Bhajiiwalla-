@@ -25,6 +25,76 @@ document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{document.query
 function reset(){ $("form").reset();$("pid").value="";$("save").textContent="Product Save करा"}$("clear").onclick=reset;
 $("form").onsubmit=async e=>{e.preventDefault();const d={name:$("name").value.trim(),nameMarathi:$("mr").value.trim(),price:Number($("price").value),unit:$("unit").value,category:$("category").value,stock:$("stock").value==="true",updatedAt:firebase.firestore.FieldValue.serverTimestamp()};try{let id=$("pid").value;if(id)await db.collection("products").doc(id).update(d);else{d.createdAt=firebase.firestore.FieldValue.serverTimestamp();await db.collection("products").add(d)}reset();load();message("Product Save झाला!")}catch(x){message("Save Error: "+x.message)}};
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+let ordersUnsubscribe = null;
+
+function loadOrders() {
+  if (ordersUnsubscribe) ordersUnsubscribe();
+
+  $("orderList").textContent = "Orders Loading...";
+
+  ordersUnsubscribe = db.collection("orders").onSnapshot(snapshot => {
+    const area = $("orderList");
+    area.innerHTML = "";
+
+    if (snapshot.empty) {
+      area.textContent = "अजून कोणतीही Order आलेली नाही.";
+      return;
+    }
+
+    snapshot.forEach(doc => {
+      const o = doc.data();
+      const card = document.createElement("div");
+
+      card.style.cssText =
+        "border:1px solid #ddd;border-radius:12px;padding:14px;margin:12px 0;background:#fff";
+
+      const info = document.createElement("div");
+      info.innerHTML =
+        "<b>Order ID:</b> " + esc(doc.id) +
+        "<br><b>Customer:</b> " + esc(o.customerName || "-") +
+        "<br><b>Mobile:</b> " + esc(o.customerPhone || "-") +
+        "<br><b>Email:</b> " + esc(o.customerEmail || "-") +
+        "<br><b>Product:</b> " + esc(o.item || "-") +
+        "<br><b>Details:</b> " + esc(o.details || "-") +
+        "<br><b>Status:</b> " + esc(o.status || "Pending");
+
+      const select = document.createElement("select");
+      select.style.marginTop = "12px";
+
+      ["Pending", "Accepted", "Preparing", "Delivered", "Cancelled"]
+        .forEach(status => {
+          const option = document.createElement("option");
+          option.value = status;
+          option.textContent = status;
+          if ((o.status || "Pending") === status) {
+            option.selected = true;
+          }
+          select.appendChild(option);
+        });
+
+      select.onchange = async () => {
+        select.disabled = true;
+        try {
+          await db.collection("orders").doc(doc.id).update({
+            status: select.value,
+            statusUpdatedAt:
+              firebase.firestore.FieldValue.serverTimestamp()
+          });
+          message("Order Status अपडेट झाला!");
+        } catch (e) {
+          message("Error: " + e.message);
+        }
+        select.disabled = false;
+      };
+
+      card.append(info, select);
+      area.appendChild(card);
+    });
+
+  }, error => {
+    $("orderList").textContent = "Error: " + error.message;
+  });
+}
 async function load(){try{let s=await db.collection("products").get();$("list").innerHTML="";if(s.empty){$("list").innerHTML='<tr><td colspan="4">Products नाहीत.</td></tr>';return}s.forEach(doc=>{let p=doc.data(),tr=document.createElement("tr");tr.innerHTML=`<td>${esc(p.nameMarathi||p.name)}<br><small>${esc(p.name)}</small></td><td>₹${Number(p.price||0)} / ${esc(p.unit)}</td><td>${p.stock?"Available":"Out"}</td><td><button class="secondary" data-edit="${doc.id}">Edit</button><button class="danger" data-del="${doc.id}">Delete</button></td>`;$("list").appendChild(tr)});document.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>edit(b.dataset.edit));document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>del(b.dataset.del))}catch(e){message("Load Error: "+e.message)}}
 async function edit(id){let s=await db.collection("products").doc(id).get(),p=s.data();$("pid").value=id;$("name").value=p.name||"";$("mr").value=p.nameMarathi||"";$("price").value=p.price??0;$("unit").value=p.unit||"kg";$("category").value=p.category||"Vegetable";$("stock").value=String(p.stock!==false);$("save").textContent="Update Product";window.scrollTo(0,0)}
 async function del(id){if(confirm("हा Product delete करायचा?")){try{await db.collection("products").doc(id).delete();load();message("Product delete झाला")}catch(e){message("Delete Error: "+e.message)}}}
