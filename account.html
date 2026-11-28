@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="mr">
 <head>
@@ -35,60 +36,96 @@ button{width:100%;padding:14px;background:#176b3a;color:white;border:0;border-ra
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
 <script>
 const config={
-apiKey:"AIzaSyAF1I-gqvSYR84G9CTfiQ6oHcjVjPqt5wY",
+apiKey:"AIzaSyAF1I-gqvSYR84G9CTfiQ6OqHcjVjPqt5w",
 authDomain:"mr-bhajiiwalla.firebaseapp.com",
 projectId:"mr-bhajiiwalla",
 storageBucket:"mr-bhajiiwalla.firebasestorage.app",
 messagingSenderId:"702670193573",
 appId:"1:702670193573:web:370d2f0acc330a5b0f1e4c"
 };
-firebase.initializeApp(config);
+
+if(!firebase.apps.length) firebase.initializeApp(config);
+
 const auth=firebase.auth();
-auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL)
-.then(() => {
-  console.log("Login persistence enabled");
-})
-.catch(error => {
-  console.error("Persistence Error:", error);
-});
 const db=firebase.firestore();
+
 let loginMode=false;
+let busy=false;
+
+const button=document.getElementById("submit");
+const message=document.getElementById("message");
+
+const persistenceReady=auth.setPersistence(
+firebase.auth.Auth.Persistence.LOCAL
+);
 
 document.getElementById("toggle").onclick=()=>{
+if(busy)return;
 loginMode=!loginMode;
-document.getElementById("heading").textContent=loginMode?"Customer Login":"Create Customer Account";
-document.getElementById("registerFields").style.display=loginMode?"none":"block";
-document.getElementById("submit").textContent=loginMode?"Login":"Register";
-document.getElementById("toggle").textContent=loginMode?"New customer? Create account":"Already have an account? Login";
-document.getElementById("message").textContent="";
+document.getElementById("heading").textContent=
+loginMode?"Customer Login":"Create Customer Account";
+document.getElementById("registerFields").style.display=
+loginMode?"none":"block";
+button.textContent=loginMode?"Login":"Register";
+document.getElementById("toggle").textContent=
+loginMode?"New customer? Create account":"Already have an account? Login";
+message.textContent="";
 };
 
-document.getElementById("submit").onclick=async()=>{
+button.onclick=async()=>{
+if(busy)return;
+busy=true;
+button.disabled=true;
+message.textContent="";
+
+try{
+await persistenceReady;
+
 const email=document.getElementById("email").value.trim();
 const password=document.getElementById("password").value;
-const message=document.getElementById("message");
-message.textContent="";
-try{
+
+if(!email||!password)throw new Error("Email आणि Password भरा.");
+
 if(loginMode){
 await auth.signInWithEmailAndPassword(email,password);
 }else{
 const name=document.getElementById("name").value.trim();
 const phone=document.getElementById("phone").value.trim();
+
 if(!name||!phone)throw new Error("नाव आणि Mobile Number भरा.");
-if(password.length<6)throw new Error("Password किमान 6 अक्षरांचा हवा.");
+if(!/^[6-9][0-9]{9}$/.test(phone))
+throw new Error("योग्य 10 अंकी Mobile Number भरा.");
+if(password.length<6)
+throw new Error("Password किमान 6 अक्षरांचा हवा.");
+
 const result=await auth.createUserWithEmailAndPassword(email,password);
+
 await db.collection("customers").doc(result.user.uid).set({
-name:name,phone:phone,email:email,
+name:name,
+phone:phone,
+email:email,
 createdAt:firebase.firestore.FieldValue.serverTimestamp()
 });
 }
-console.log("LOGIN UID:", auth.currentUser?.uid);
-console.log("PERSISTENCE:", await auth.getRedirectResult());
-  window.location.href="/";
-}catch(e){message.textContent=e.message;}
+
+await new Promise((resolve,reject)=>{
+const unsubscribe=auth.onAuthStateChanged(user=>{
+unsubscribe();
+if(user)resolve();
+else reject(new Error("Login Session तयार झाले नाही."));
+},reject);
+});
+
+window.location.replace("/");
+}catch(error){
+message.textContent=error.message;
+}finally{
+busy=false;
+button.disabled=false;
+button.textContent=loginMode?"Login":"Register";
+}
 };
-
-
 </script>
 </body>
 </html>
+
