@@ -206,9 +206,37 @@ function loadOrders(){
           (d.deliveryAddress||"Not Provided");
 
         const status=document.createElement("p");
-        status.textContent="Status: "+(d.status||"Pending");
+status.textContent="Status: "+(d.status||"Pending");
 
-        card.append(title,address,status);
+const bill=document.createElement("p");
+bill.textContent="Bill Amount: "+
+  (d.finalAmount ? "₹"+d.finalAmount : "Admin कडून प्रतीक्षा");
+
+const cashback=document.createElement("p");
+
+if(d.cashbackStatus==="Approved"){
+  cashback.textContent=
+    "✅ Cashback Used: "+d.cashbackApprovedPoints+
+    " Points (₹"+d.cashbackDiscount+")";
+}else if(d.cashbackStatus==="Rejected"){
+  cashback.textContent="❌ Cashback Request Rejected";
+}else if(Number(d.cashbackRequestedPoints)>0){
+  cashback.textContent=
+    "⏳ Cashback Requested: "+d.cashbackRequestedPoints+
+    " Points — Admin Approval Pending";
+}else{
+  cashback.textContent="Cashback वापरलेले नाही.";
+}
+
+const payable=document.createElement("h3");
+
+if(d.cashbackStatus==="Approved"){
+  payable.textContent="Payable Amount: ₹"+d.payableAmount;
+}else if(d.finalAmount){
+  payable.textContent="Payable Amount: ₹"+d.finalAmount;
+}
+
+card.append(title,address,status,bill,cashback,payable);
         ordersArea.appendChild(card);
 
         const eligible=
