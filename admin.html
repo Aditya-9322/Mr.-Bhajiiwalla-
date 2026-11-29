@@ -457,7 +457,8 @@ couponButton.disabled=true;
 
 try{
 const orderRef=db.collection("orders").doc(doc.id);
-
+const walletTransactionRef =
+  db.collection("walletTransactions").doc();
 await db.runTransaction(async transaction=>{
 const fresh=await transaction.get(orderRef);
 
