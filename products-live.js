@@ -133,9 +133,15 @@
           const address = document.getElementById("address").value.trim();
           const item = document.getElementById("item").value;
           const details = document.getElementById("details").value.trim();
-          const cashbackRequestedPoints = Number(
-          document.getElementById("cashbackPoints").value || 0
-          );
+          const cashbackInput = document.getElementById("cashbackPoints");
+
+const cashbackRequestedPoints = Number(
+  cashbackInput ? cashbackInput.value || 0 : 0
+);
+
+const cashbackRequestedPoints = Number(
+  cashbackInput ? cashbackInput.value || 0 : 0
+);
           if (
   !Number.isInteger(cashbackRequestedPoints) ||
   cashbackRequestedPoints < 0
