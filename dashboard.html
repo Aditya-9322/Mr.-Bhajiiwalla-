@@ -192,7 +192,18 @@ auth.onAuthStateChanged(async user=>{
   loadOrders();
   loadWalletHistory();
 });
+function showTab(tabId, button){
+  document.querySelectorAll(".tab-content")
+    .forEach(tab => tab.classList.remove("active"));
 
+  document.getElementById(tabId)
+    .classList.add("active");
+
+  document.querySelectorAll(".menu-btn")
+    .forEach(btn => btn.classList.remove("active"));
+
+  button.classList.add("active");
+}
 function safe(value){
   const el=document.createElement("span");
   el.textContent=value||"-";
