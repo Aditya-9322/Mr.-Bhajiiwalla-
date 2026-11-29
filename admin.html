@@ -359,7 +359,7 @@ info.innerHTML=
 "<br><b>Product:</b> "+esc(o.item||"-")+
 "<br><b>Details:</b> "+esc(o.details||"-")+
 "<br><b>Status:</b> "+esc(o.status||"Pending");
-
+info.style.whiteSpace = "pre-line";
 const select=document.createElement("select");
 select.style.marginTop="12px";
 
