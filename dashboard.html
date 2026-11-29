@@ -77,6 +77,36 @@ button{
 }
 .small{font-size:13px;color:#666}
 #message{color:#b42318}
+.dashboard-menu{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:10px;
+  margin:20px 0;
+}
+
+.menu-btn{
+  background:#edf5eb;
+  color:#176b3a;
+  padding:16px 8px;
+  border:1px solid #d8e8d5;
+  border-radius:12px;
+  font-weight:bold;
+  font-size:15px;
+}
+
+.menu-btn.active{
+  background:#176b3a;
+  color:white;
+}
+
+.tab-content{
+  display:none;
+  margin-top:18px;
+}
+
+.tab-content.active{
+  display:block;
+}  
 </style>
 </head>
 
