@@ -133,7 +133,16 @@
           const address = document.getElementById("address").value.trim();
           const item = document.getElementById("item").value;
           const details = document.getElementById("details").value.trim();
-
+          const cashbackRequestedPoints = Number(
+          document.getElementById("cashbackPoints").value || 0
+          );
+          if (
+  !Number.isInteger(cashbackRequestedPoints) ||
+  cashbackRequestedPoints < 0
+) {
+  alert("योग्य Cashback Points टाका.");
+  return;
+          }
           if (!name || !phone || !address) {
   alert("नाव, मोबाईल नंबर आणि Delivery Address भरा.");
   return;
@@ -154,6 +163,7 @@
             customerEmail: user.email || "",
             item: item,
             details: details,
+            cashbackRequestedPoints: cashbackRequestedPoints,
             status: "Pending",
             createdAt: firebase.firestore.FieldValue.serverTimestamp()
           };
