@@ -353,12 +353,25 @@ const steps=[
 const currentStatus=d.status||"Pending";
 const currentIndex=steps.indexOf(currentStatus);
 
+
 steps.forEach((step,index)=>{
-  const item=document.createElement("p");
-  item.textContent=
-    (index<=currentIndex ? "🟢 " : "⚪ ")+step;
+  const item=document.createElement("div");
+  item.className="timeline-step";
+
+  if(index<currentIndex){
+    item.classList.add("completed");
+    item.textContent="✓ "+step;
+  }else if(index===currentIndex){
+    item.classList.add("current");
+    item.textContent="● "+step+" (Current)";
+  }else{
+    item.classList.add("upcoming");
+    item.textContent="○ "+step;
+  }
+
   tracking.appendChild(item);
 });
+        
 
 if(currentStatus==="Cancelled"){
   const cancelled=document.createElement("p");
