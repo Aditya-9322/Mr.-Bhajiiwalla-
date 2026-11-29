@@ -591,6 +591,8 @@ approve.disabled=true;
 approve.textContent="Processing...";
 
 try{
+const walletTransactionRef =
+  db.collection("walletTransactions").doc(); 
 await db.runTransaction(async transaction=>{
 
 // सर्व documents आधी Read करणे आवश्यक
