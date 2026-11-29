@@ -391,7 +391,21 @@ steps.forEach((step,index)=>{
     item.classList.add("upcoming");
     item.textContent="○ "+step;
   }
+const stepTime =
+  d.statusHistory && d.statusHistory[step];
 
+if(stepTime && stepTime.toDate){
+  const time=document.createElement("small");
+
+  time.textContent=
+    " — "+stepTime.toDate().toLocaleString("en-IN");
+
+  time.style.display="block";
+  time.style.marginLeft="24px";
+  time.style.fontWeight="normal";
+
+  item.appendChild(time);
+}
   tracking.appendChild(item);
 });
         
