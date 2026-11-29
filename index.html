@@ -276,13 +276,27 @@ body{
 
 .market-sticker{
   position:absolute;
+  display:flex;
+  align-items:center;
+  gap:11px;
+  max-width:260px;
   background:#fffdf5;
   color:#14532d;
-  padding:14px 18px;
-  border-radius:16px;
+  padding:10px 14px 10px 10px;
+  border-radius:18px;
   font-weight:900;
-  box-shadow:0 12px 35px #0003;
+  font-size:14px;
+  box-shadow:0 14px 35px #0004;
   animation:badgeFloat 4s ease-in-out infinite;
+  border:1px solid #d8f36a;
+}
+
+.market-sticker img{
+  width:62px;
+  height:62px;
+  flex:0 0 62px;
+  object-fit:cover;
+  border-radius:13px;
 }
 
 .market-sticker.one{
@@ -392,13 +406,15 @@ body{
     </div>
 
     <div class="market-bottom">
-      <span>Fresh & Local</span>
-      <span>Quality First</span>
-      <span>Nashik Delivery</span>
-    </div>
+      <div class="market-sticker one">
+  <img src="https://images.unsplash.com/photo-1543362905-bddfadc3d44f?auto=format&fit=crop&w=240&q=80" alt="Fresh green vegetables">
+  <span>🥬 रोजचा ताजेपणा</span>
+</div>
 
-  </div>
-
+<div class="market-sticker two">
+  <img src="https://images.unsplash.com/photo-1557844352-761f2565b576?auto=format&fit=crop&w=240&q=80" alt="Fresh market vegetables">
+  <span>🥕 Freshness You Can Trust</span>
+</div>
   <div class="market-visual">
 
     <img
