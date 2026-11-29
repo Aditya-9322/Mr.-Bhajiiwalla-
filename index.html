@@ -249,7 +249,19 @@ a{color:inherit;text-decoration:none}
   required
   placeholder="घर क्रमांक, बिल्डिंग, परिसर, शहर, PIN Code">
 </textarea>
-<label>काय हवे आहे?</label>
+<label>Cashback वापरायचे आहेत का?</label>
+<input
+  id="cashbackPoints"
+  type="number"
+  min="0"
+  step="1"
+  placeholder="वापरायचे Points लिहा (ऐच्छिक)"
+>
+<div class="note">
+  1 Point = ₹1 Cashback. किमान ऑर्डर ₹200.
+  Admin मंजुरीनंतर Cashback लागू होईल.
+</div>
+  <label>काय हवे आहे?</label>
 <select id="item">
 <option>ताज्या भाज्या</option>
 <option>Ready-to-Cook Box</option>
