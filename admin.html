@@ -763,8 +763,11 @@ function loadCashback() {
 
         approve.disabled = true;
 
-        try {
-          await db.runTransaction(async transaction => {
+  try {
+  const walletTransactionRef =
+    db.collection("walletTransactions").doc();
+
+  await db.runTransaction(async transaction => {
             const orderRef = db.collection("orders").doc(id);
             const orderSnap = await transaction.get(orderRef);
 
@@ -829,6 +832,17 @@ function loadCashback() {
               cashbackApprovedAt:
                 firebase.firestore.FieldValue.serverTimestamp()
             });
+    transaction.set(walletTransactionRef, {
+  customerId: freshOrder.customerId,
+  type: "DEBIT",
+  points: points,
+  amount: points,
+  balanceAfter: balance - points,
+  orderId: id,
+  description: "Cashback Redeemed",
+  createdAt:
+    firebase.firestore.FieldValue.serverTimestamp()
+});
           });
 
           message("✅ Cashback मंजूर झाला आणि Wallet मधून Points कमी झाले!");
