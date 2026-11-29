@@ -86,6 +86,13 @@ button{
 <h2>🥦 My Dashboard</h2>
 <p>Welcome to Mr. Bhajiiwalla!</p>
 
+<div class="dashboard-menu">
+  <button class="menu-btn active" onclick="showTab('profileTab',this)">👤 Profile</button>
+  <button class="menu-btn" onclick="showTab('walletTab',this)">💰 Wallet</button>
+  <button class="menu-btn" onclick="showTab('couponsTab',this)">🎟️ Coupons</button>
+  <button class="menu-btn" onclick="showTab('ordersTab',this)">📦 My Orders</button>
+</div>
+  
 <h3>My Profile</h3>
 <div class="info" id="profile">Loading profile...</div>
 
