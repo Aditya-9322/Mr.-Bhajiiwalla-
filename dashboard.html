@@ -455,6 +455,63 @@ if(d.cashbackStatus==="Approved"){
 }
 
 card.append(title,address,status,bill,cashback,payable);
+        const invoiceBtn = document.createElement("button");
+invoiceBtn.textContent = "🧾 Download / Print Invoice";
+
+invoiceBtn.onclick = () => {
+  const invoiceWindow = window.open("", "_blank");
+
+  if (!invoiceWindow) {
+    alert("Pop-up Block झाला. Browser मध्ये Pop-ups Allow करा.");
+    return;
+  }
+
+  const originalAmount = Number(d.finalAmount || 0);
+  const discount = Number(d.cashbackDiscount || 0);
+  const payableAmount = d.cashbackStatus === "Approved"
+    ? Number(d.payableAmount || 0)
+    : originalAmount;
+
+  invoiceWindow.document.write(`
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <title>Mr. Bhajiiwalla Invoice</title>
+      <meta name="viewport" content="width=device-width, initial-scale=1">
+      <style>
+        body{font-family:Arial;padding:25px;color:#222}
+        h1{color:#176b3a}
+        .line{border-bottom:1px solid #ddd;padding:10px 0}
+        .total{font-size:20px;font-weight:bold}
+        button{padding:12px;background:#176b3a;color:white;border:0}
+        @media print{button{display:none}}
+      </style>
+    </head>
+    <body>
+      <h1>🥦 Mr. Bhajiiwalla</h1>
+      <h2>Customer Invoice</h2>
+      <div class="line"><b>Order ID:</b> ${safe(order.id)}</div>
+      <div class="line"><b>Customer:</b> ${safe(d.customerName)}</div>
+      <div class="line"><b>Mobile:</b> ${safe(d.customerPhone)}</div>
+      <div class="line"><b>Address:</b> ${safe(d.deliveryAddress)}</div>
+      <div class="line"><b>Products:</b><br>
+        ${safe(d.item || "-")}<br>
+        ${safe(d.details || "-").replace(/\n/g, "<br>")}
+      </div>
+      <div class="line">Original Bill: ₹${originalAmount.toFixed(2)}</div>
+      <div class="line">Cashback Discount: ₹${discount.toFixed(2)}</div>
+      <div class="line total">Final Payable: ₹${payableAmount.toFixed(2)}</div>
+      <p>Payment Status: ${safe(d.paymentStatus || "Unpaid")}</p>
+      <p>Thank you for shopping with us! ❤️</p>
+      <button onclick="window.print()">Print / Save as PDF</button>
+    </body>
+    </html>
+  `);
+
+  invoiceWindow.document.close();
+};
+
+card.appendChild(invoiceBtn);
         ordersArea.appendChild(card);
 
         const eligible=
