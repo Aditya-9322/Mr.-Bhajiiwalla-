@@ -320,7 +320,64 @@ if ("serviceWorker" in navigator) {
 }
 </script>
 <script src="/products-live.js"></script>
+<!-- SHOPPING CART -->
+<div id="cartBar" style="
+position:fixed;
+bottom:75px;
+left:12px;
+right:12px;
+z-index:10;
+background:#0d3d25;
+color:white;
+padding:15px;
+border-radius:14px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+box-shadow:0 5px 20px #0003;
+">
+  <div>
+    🛒 My Cart
+    <div style="font-size:13px">
+      <span id="cartCount">0</span> Items |
+      ₹<span id="cartTotal">0</span>
+    </div>
+  </div>
+  <button onclick="openCart()" style="
+  background:#d8f36a;
+  color:#0d3d25;
+  border:0;
+  padding:12px 18px;
+  border-radius:20px;
+  font-weight:bold;
+  ">
+    View Cart
+  </button>
+</div>
 
+<div id="cartModal" style="
+display:none;
+position:fixed;
+inset:0;
+z-index:20;
+background:#0008;
+padding:20px;
+">
+  <div style="
+  background:white;
+  max-width:500px;
+  margin:40px auto;
+  padding:20px;
+  border-radius:18px;
+  max-height:80vh;
+  overflow:auto;
+  ">
+    <h2>🛒 Your Cart</h2>
+    <div id="cartItems"></div>
+    <h3>Total: ₹<span id="modalTotal">0</span></h3>
+    <button onclick="closeCart()">Continue Shopping</button>
+  </div>
+</div>
 </body>
 </html>
 
