@@ -344,7 +344,13 @@ area.textContent="अजून कोणतीही Order आलेली न�
 return;
 }
 
-snapshot.forEach(doc=>{
+snapshot.docs
+.sort((a, b) => {
+  const timeA = a.data().createdAt?.toMillis() || 0;
+  const timeB = b.data().createdAt?.toMillis() || 0;
+  return timeB - timeA;
+})
+.forEach(doc=>{
 const o=doc.data();
 const card=document.createElement("div");
 card.className="orderCard";
