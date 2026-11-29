@@ -138,10 +138,6 @@
 const cashbackRequestedPoints = Number(
   cashbackInput ? cashbackInput.value || 0 : 0
 );
-
-const cashbackRequestedPoints = Number(
-  cashbackInput ? cashbackInput.value || 0 : 0
-);
           if (
   !Number.isInteger(cashbackRequestedPoints) ||
   cashbackRequestedPoints < 0
