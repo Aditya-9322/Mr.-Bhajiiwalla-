@@ -180,6 +180,65 @@ async function loadProfile(){
   }
 }
 
+function loadWalletHistory() {
+  const area = document.getElementById("walletHistory");
+  area.textContent = "Wallet History Loading...";
+
+  db.collection("walletTransactions")
+    .where("customerId", "==", currentUser.uid)
+    .onSnapshot(snapshot => {
+      area.innerHTML = "";
+
+      if (snapshot.empty) {
+        area.textContent = "अजून Wallet Transactions नाहीत.";
+        return;
+      }
+
+      const records = snapshot.docs.map(doc => doc.data());
+
+      records.sort((a, b) => {
+        const at = a.createdAt?.toMillis
+          ? a.createdAt.toMillis() : 0;
+        const bt = b.createdAt?.toMillis
+          ? b.createdAt.toMillis() : 0;
+        return bt - at;
+      });
+
+      records.forEach(record => {
+        const card = document.createElement("div");
+        card.className = "order";
+
+        const title = document.createElement("b");
+        title.textContent = record.type === "CREDIT"
+          ? "🎁 Points मिळाले"
+          : "💰 Cashback वापरले";
+
+        const points = document.createElement("p");
+        points.textContent =
+          (record.type === "CREDIT" ? "+" : "-") +
+          Number(record.points || 0) + " Points";
+
+        const balance = document.createElement("p");
+        balance.textContent =
+          "Transaction नंतर Balance: " +
+          Number(record.balanceAfter || 0) + " Points";
+
+        const description = document.createElement("p");
+        description.textContent = record.description || "-";
+
+        const date = document.createElement("p");
+        date.textContent = record.createdAt?.toDate
+          ? record.createdAt.toDate().toLocaleString("en-IN")
+          : "Date processing...";
+
+        card.append(title, points, balance, description, date);
+        area.appendChild(card);
+      });
+    }, error => {
+      area.textContent = "Wallet History Error: " + error.message;
+    });
+}
+  
 function loadOrders(){
   db.collection("orders")
     .where("customerId","==",currentUser.uid)
