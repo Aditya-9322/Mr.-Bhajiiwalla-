@@ -326,6 +326,35 @@ function loadOrders(){
         const status=document.createElement("p");
 status.textContent="Status: "+(d.status||"Pending");
 
+const tracking=document.createElement("div");
+tracking.className="tracking";
+
+const steps=[
+  "Pending",
+  "Accepted",
+  "Preparing",
+  "Out for Delivery",
+  "Delivered"
+];
+
+const currentStatus=d.status||"Pending";
+const currentIndex=steps.indexOf(currentStatus);
+
+steps.forEach((step,index)=>{
+  const item=document.createElement("p");
+  item.textContent=
+    (index<=currentIndex ? "🟢 " : "⚪ ")+step;
+  tracking.appendChild(item);
+});
+
+if(currentStatus==="Cancelled"){
+  const cancelled=document.createElement("p");
+  cancelled.textContent="❌ Order Cancelled";
+  tracking.appendChild(cancelled);
+}
+
+card.appendChild(tracking);
+        
 const bill=document.createElement("p");
 bill.textContent="Bill Amount: "+
   (d.finalAmount ? "₹"+d.finalAmount : "Admin कडून प्रतीक्षा");
