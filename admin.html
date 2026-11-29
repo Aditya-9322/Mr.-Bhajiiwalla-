@@ -654,7 +654,16 @@ status:"Approved",
 approvedPoints:o.couponPoints,
 approvedAt:firebase.firestore.FieldValue.serverTimestamp()
 });
-
+transaction.set(walletTransactionRef,{
+  customerId: c.customerId,
+  type: "CREDIT",
+  points: o.couponPoints,
+  amount: o.couponPoints,
+  balanceAfter: newBalance,
+  orderId: c.orderId,
+  description: "Scratch Coupon Reward",
+  createdAt: firebase.firestore.FieldValue.serverTimestamp()
+});
 transaction.update(orderRef,{
 couponStatus:"Redeemed",
 couponRedeemedAt:firebase.firestore.FieldValue.serverTimestamp()
