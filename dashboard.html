@@ -403,7 +403,15 @@ if(currentStatus==="Cancelled"){
 }
 
 card.appendChild(tracking);
-        
+ if(d.statusUpdatedAt && d.statusUpdatedAt.toDate){
+  const updated=document.createElement("p");
+
+  updated.textContent=
+    "🕒 Last Updated: "+
+    d.statusUpdatedAt.toDate().toLocaleString("en-IN");
+
+  tracking.appendChild(updated);
+ }       
 const bill=document.createElement("p");
 bill.textContent="Bill Amount: "+
   (d.finalAmount ? "₹"+d.finalAmount : "Admin कडून प्रतीक्षा");
