@@ -86,6 +86,104 @@ a{color:inherit;text-decoration:none}
 .hero h1{font-size:38px}
 .wrap{padding:0 16px}
 }
+ /* MR BHAJIWALLA - FRESH MARKET DESIGN ENGINE */
+
+:root{
+  --green:#14532d;
+  --deep:#092b1a;
+  --lime:#d8f36a;
+  --cream:#fffdf5;
+  --orange:#ff9b45;
+}
+
+body{
+  background:#fffdf5;
+  overflow-x:hidden;
+}
+
+::selection{
+  background:#d8f36a;
+  color:#092b1a;
+}
+
+.nav{
+  position:relative;
+  z-index:5;
+}
+
+.brand{
+  letter-spacing:-.7px;
+}
+
+.btn{
+  transition:transform .25s,box-shadow .25s;
+}
+
+.btn:hover{
+  transform:translateY(-3px);
+  box-shadow:0 12px 25px #176b3a30;
+}
+
+.hero{
+  position:relative;
+  isolation:isolate;
+  background:
+    radial-gradient(circle at 85% 15%,#d8f36a88,transparent 28%),
+    linear-gradient(125deg,#e9f5d9,#fff9e9);
+  border:1px solid #e2edcf;
+}
+
+.hero h1{
+  letter-spacing:-2px;
+}
+
+.heroart{
+  animation:heroFloat 5s ease-in-out infinite;
+  box-shadow:0 25px 60px #163d2025;
+}
+
+.float{
+  animation:badgeFloat 4s ease-in-out infinite;
+}
+
+.f2{
+  animation-delay:1s;
+}
+
+.card{
+  transition:transform .3s,box-shadow .3s;
+}
+
+.card:hover{
+  transform:translateY(-8px) scale(1.015);
+}
+
+.section{
+  position:relative;
+}
+
+@keyframes heroFloat{
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-9px)}
+}
+
+@keyframes badgeFloat{
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-7px)}
+}
+
+@keyframes revealUp{
+  from{opacity:0;transform:translateY(25px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    animation:none!important;
+    transition:none!important;
+    scroll-behavior:auto!important;
+  }
+} 
 </style>
 </head>
 
