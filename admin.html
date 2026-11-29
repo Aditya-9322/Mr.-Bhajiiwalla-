@@ -191,6 +191,7 @@ $("logout").classList.remove("hidden");
 load();
 loadOrders();
 loadClaims();
+loadCashback();
 });
 
 document.querySelectorAll("[data-tab]").forEach(b=>{
@@ -679,6 +680,189 @@ area.appendChild(card);
 $("claimList").textContent="Claims Error: "+error.message;
 });
 }
+ 
+// CASHBACK REQUESTS
+let cashbackUnsubscribe = null;
+
+function loadCashback() {
+  if (cashbackUnsubscribe) cashbackUnsubscribe();
+
+  $("cashbackList").textContent = "Cashback Requests Loading...";
+
+  cashbackUnsubscribe = db.collection("orders").onSnapshot(snapshot => {
+    const area = $("cashbackList");
+    area.innerHTML = "";
+
+    const requests = [];
+
+    snapshot.forEach(doc => {
+      const o = doc.data();
+
+      if (
+        Number(o.cashbackRequestedPoints) > 0 &&
+        !["Approved", "Rejected"].includes(o.cashbackStatus)
+      ) {
+        requests.push({ id: doc.id, data: o });
+      }
+    });
+
+    if (!requests.length) {
+      area.textContent = "सध्या कोणत्याही Pending Cashback Requests नाहीत.";
+      return;
+    }
+
+    requests.forEach(({ id, data: o }) => {
+      const card = document.createElement("div");
+      card.className = "claimCard";
+
+      const details = document.createElement("div");
+      details.innerHTML =
+        "<b>Order ID:</b> " + esc(id) +
+        "<br><b>Customer:</b> " + esc(o.customerName || "-") +
+        "<br><b>Mobile:</b> " + esc(o.customerPhone || "-") +
+        "<br><b>Requested Points:</b> " +
+        esc(o.cashbackRequestedPoints) +
+        "<br><b>Bill Amount:</b> ₹" + esc(o.finalAmount ?? "Not Set") +
+        "<br><b>Status:</b> " + esc(o.cashbackStatus || "Pending");
+
+      const approve = document.createElement("button");
+      approve.textContent = "✅ Approve Cashback";
+
+      approve.onclick = async () => {
+        const requested = Number(o.cashbackRequestedPoints);
+        const bill = Number(o.finalAmount);
+
+        if (!Number.isInteger(requested) || requested <= 0) {
+          alert("Cashback Points चुकीचे आहेत.");
+          return;
+        }
+
+        if (!Number.isFinite(bill) || bill < 200) {
+          alert("Cashback साठी किमान Bill Amount ₹200 असणे आवश्यक आहे.");
+          return;
+        }
+
+        if (requested > bill) {
+          alert("Cashback Points Bill Amount पेक्षा जास्त असू शकत नाहीत.");
+          return;
+        }
+
+        if (!confirm(
+          requested + " Points म्हणजे ₹" + requested +
+          " Cashback मंजूर करायचे?"
+        )) return;
+
+        approve.disabled = true;
+
+        try {
+          await db.runTransaction(async transaction => {
+            const orderRef = db.collection("orders").doc(id);
+            const orderSnap = await transaction.get(orderRef);
+
+            if (!orderSnap.exists) {
+              throw new Error("Order सापडली नाही.");
+            }
+
+            const freshOrder = orderSnap.data();
+
+            if (
+              freshOrder.cashbackStatus === "Approved" ||
+              freshOrder.cashbackStatus === "Rejected"
+            ) {
+              throw new Error("ही Request आधीच Process झाली आहे.");
+            }
+
+            const points = Number(freshOrder.cashbackRequestedPoints);
+            const amount = Number(freshOrder.finalAmount);
+
+            if (
+              !Number.isInteger(points) ||
+              points <= 0 ||
+              !Number.isFinite(amount) ||
+              amount < 200 ||
+              points > amount ||
+              freshOrder.customerId !== o.customerId
+            ) {
+              throw new Error("Request किंवा Bill पात्र नाही.");
+            }
+
+            const customerRef = db.collection("customers")
+              .doc(freshOrder.customerId);
+
+            const customerSnap = await transaction.get(customerRef);
+
+            if (!customerSnap.exists) {
+              throw new Error("Customer Wallet सापडले नाही.");
+            }
+
+            const balance = Number(
+              customerSnap.data().pointsBalance || 0
+            );
+
+            if (
+              !Number.isInteger(balance) ||
+              balance < points
+            ) {
+              throw new Error("Customer Wallet मध्ये पुरेसे Points नाहीत.");
+            }
+
+            transaction.update(customerRef, {
+              pointsBalance: balance - points,
+              walletUpdatedAt:
+                firebase.firestore.FieldValue.serverTimestamp()
+            });
+
+            transaction.update(orderRef, {
+              cashbackApprovedPoints: points,
+              cashbackDiscount: points,
+              payableAmount: amount - points,
+              cashbackStatus: "Approved",
+              cashbackApprovedAt:
+                firebase.firestore.FieldValue.serverTimestamp()
+            });
+          });
+
+          message("✅ Cashback मंजूर झाला आणि Wallet मधून Points कमी झाले!");
+
+        } catch (e) {
+          message("Cashback Approval Error: " + e.message);
+          approve.disabled = false;
+        }
+      };
+
+      const reject = document.createElement("button");
+      reject.className = "danger";
+      reject.textContent = "Reject Request";
+
+      reject.onclick = async () => {
+        if (!confirm("ही Cashback Request Reject करायची?")) return;
+
+        reject.disabled = true;
+
+        try {
+          await db.collection("orders").doc(id).update({
+            cashbackStatus: "Rejected",
+            cashbackRejectedAt:
+              firebase.firestore.FieldValue.serverTimestamp()
+          });
+
+          message("Cashback Request Reject झाली.");
+        } catch (e) {
+          message("Reject Error: " + e.message);
+          reject.disabled = false;
+        }
+      };
+
+      card.append(details, approve, reject);
+      area.appendChild(card);
+    });
+
+  }, error => {
+    $("cashbackList").textContent =
+      "Cashback Error: " + error.message;
+  });
+}
+  
 </script>
 </body>
 </html>
