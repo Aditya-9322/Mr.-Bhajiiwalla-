@@ -375,8 +375,10 @@ select.onchange=async()=>{
 select.disabled=true;
 try{
 await db.collection("orders").doc(doc.id).update({
-status:select.value,
-statusUpdatedAt:firebase.firestore.FieldValue.serverTimestamp()
+  status:select.value,
+  statusUpdatedAt:firebase.firestore.FieldValue.serverTimestamp(),
+  [`statusHistory.${select.value}`]:
+    firebase.firestore.FieldValue.serverTimestamp()
 });
 message("Order Status अपडेट झाला!");
 }catch(e){
