@@ -93,10 +93,22 @@
           const price = document.createElement("p");
           price.textContent = "₹" + (p.price || 0) + " / " + (p.unit || "kg");
 
-          const button = document.createElement("a");
-          button.className = "btn";
-          button.href = "#order";
-          button.textContent = p.stock === false ? "उपलब्ध नाही" : "ऑर्डर चौकशी";
+          const button = document.createElement("button");
+button.className = "btn";
+button.textContent = p.stock === false
+  ? "उपलब्ध नाही"
+  : "🛒 Add to Cart";
+
+button.disabled = p.stock === false;
+
+button.onclick = () => {
+  addToCart({
+    id: doc.id,
+    name: p.nameMarathi || p.name || "Product",
+    price: Number(p.price || 0),
+    unit: p.unit || "kg"
+  });
+};
 
           card.append(emoji, tag, title, description, price, button);
           container.appendChild(card);
