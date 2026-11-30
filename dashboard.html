@@ -277,7 +277,25 @@ document.getElementById("savedAddress").value =
     document.getElementById("profile").textContent=e.message;
   }
 }
+async function saveAddress() {
+  const address = document.getElementById("savedAddress").value.trim();
+  const message = document.getElementById("addressMessage");
 
+  if (!address) {
+    message.textContent = "कृपया Address भरा.";
+    return;
+  }
+
+  try {
+    await db.collection("customers").doc(currentUser.uid).set({
+      address: address
+    }, { merge: true });
+
+    message.textContent = "✅ Address Saved Successfully!";
+  } catch (error) {
+    message.textContent = "Error: " + error.message;
+  }
+}
 function loadWalletHistory() {
   const area = document.getElementById("walletHistory");
   area.textContent = "Wallet History Loading...";
