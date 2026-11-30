@@ -78,6 +78,9 @@
 emoji.className = "emoji";
 
 const productImage = document.createElement("img");
+if (p.imageUrl) {
+  productImage.src = p.imageUrl;
+} else {
 const productName = (
   p.nameMarathi || p.name || ""
 ).toLowerCase();
