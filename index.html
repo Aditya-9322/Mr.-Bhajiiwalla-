@@ -100,9 +100,13 @@ a{color:inherit;text-decoration:none}
 }
 
 #products .emoji img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+  border-radius:20px;
   transition:transform .5s;
 }
-
 #products .card:hover .emoji img{
   transform:scale(1.09);
 }
