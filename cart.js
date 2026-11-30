@@ -111,8 +111,8 @@ let address = document.getElementById("address").value.trim();
     cashbackInput ? cashbackInput.value || 0 : 0
   );
 
-  if (!name || !phone || !address) {
-    alert("कृपया नाव, मोबाईल नंबर आणि Delivery Address भरा.");
+  if (!name || !phone) {
+  alert("कृपया नाव आणि मोबाईल नंबर भरा.");
     closeCart();
     document.getElementById("order").scrollIntoView({
       behavior: "smooth"
