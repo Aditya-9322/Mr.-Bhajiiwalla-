@@ -270,6 +270,19 @@ $("clear").onclick=reset;
 $("form").onsubmit=async e=>{
 e.preventDefault();
 
+const saveButton=$("save");
+saveButton.disabled=true;
+saveButton.textContent="Saving...";
+
+try{
+let id=$("pid").value;
+let imageUrl=currentImageUrl;
+const file=$("image").files[0];
+
+if(file){
+imageUrl=await uploadProductImage(file);
+}
+
 const d={
 name:$("name").value.trim(),
 nameMarathi:$("mr").value.trim(),
@@ -280,8 +293,7 @@ stock:$("stock").value==="true",
 updatedAt:firebase.firestore.FieldValue.serverTimestamp()
 };
 
-try{
-let id=$("pid").value;
+if(imageUrl) d.imageUrl=imageUrl;
 
 if(id){
 await db.collection("products").doc(id).update(d);
@@ -293,11 +305,14 @@ await db.collection("products").add(d);
 reset();
 load();
 message("Product Save झाला!");
+
 }catch(x){
 message("Save Error: "+x.message);
+}finally{
+saveButton.disabled=false;
+saveButton.textContent="Product Save करा";
 }
 };
-
 function esc(s){
 return String(s??"").replace(/[&<>"']/g,c=>({
 "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
