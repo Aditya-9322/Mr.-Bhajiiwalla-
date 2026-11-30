@@ -152,14 +152,56 @@
           const price = document.createElement("p");
           price.textContent = "₹" + (p.price || 0) + " / " + (p.unit || "kg");
 
-          const button = document.createElement("button");
-          button.className = "btn";
-          button.textContent = p.stock === false
-            ? "उपलब्ध नाही"
-            : "🛒 Add to Cart";
-          button.disabled = p.stock === false;
+          
+          const cartItem = cart.find(item => item.id === doc.id);
 
-          button.onclick = () => {
+          const cartControls = document.createElement("div");
+          cartControls.className = "product-quantity-control";
+
+          if (p.stock === false) {
+            cartControls.textContent = "सध्या उपलब्ध नाही";
+          } else if (cartItem) {
+            const minus = document.createElement("button");
+            minus.textContent = "−";
+            minus.onclick = () => {
+              changeQty(doc.id, -1);
+              renderProducts(latestProductsSnapshot);
+            };
+
+            const quantity = document.createElement("span");
+            quantity.textContent = cartItem.qty;
+
+            const plus = document.createElement("button");
+            plus.textContent = "+";
+            plus.onclick = () => {
+              addToCart({
+                id: doc.id,
+                name: p.nameMarathi || p.name || "Product",
+                price: Number(p.price || 0),
+                unit: p.unit || "kg"
+              });
+              renderProducts(latestProductsSnapshot);
+            };
+
+            cartControls.append(minus, quantity, plus);
+          } else {
+            const addButton = document.createElement("button");
+            addButton.className = "btn";
+            addButton.textContent = "🛒 Add to Cart";
+
+            addButton.onclick = () => {
+              addToCart({
+                id: doc.id,
+                name: p.nameMarathi || p.name || "Product",
+                price: Number(p.price || 0),
+                unit: p.unit || "kg"
+              });
+              renderProducts(latestProductsSnapshot);
+            };
+
+            cartControls.appendChild(addButton);
+          }
+          
             addToCart({
               id: doc.id,
               name: p.nameMarathi || p.name || "Product",
@@ -168,7 +210,7 @@
             });
           };
 
-          card.append(emoji, tag, title, description, price, button);
+        card.append(emoji, tag, title, description, price, cartControls);
           container.appendChild(card);
         });
 
