@@ -832,13 +832,23 @@ body{
     placeholder="🔍 भाजी शोधा... उदा. टोमॅटो, Tomato"
   >
 
-  <select id="categoryFilter">
-    <option value="all">सर्व Products</option>
-    <option value="Vegetable">Vegetables</option>
-    <option value="Fruit">Fruits</option>
-    <option value="Ready-to-Cook">Ready-to-Cook</option>
-    <option value="Combo">Combo</option>
-  </select>
+  
+<div class="category-chips">
+  <button type="button" class="category-chip active" data-category="all">🌿 All</button>
+  <button type="button" class="category-chip" data-category="Vegetable">🥬 Vegetables</button>
+  <button type="button" class="category-chip" data-category="Fruit">🍎 Fruits</button>
+  <button type="button" class="category-chip" data-category="Ready-to-Cook">🥗 Ready to Cook</button>
+  <button type="button" class="category-chip" data-category="Combo">🥕 Combos</button>
+</div>
+
+<select id="categoryFilter" hidden>
+  <option value="all">All</option>
+  <option value="Vegetable">Vegetables</option>
+  <option value="Fruit">Fruits</option>
+  <option value="Ready-to-Cook">Ready-to-Cook</option>
+  <option value="Combo">Combo</option>
+</select>
+  
 </div>
 <div class="cards">
 <article class="card">
