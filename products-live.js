@@ -55,7 +55,10 @@
           }
         );
       });
+      let latestProductsSnapshot = null;
 
+      function renderProducts(snapshot) {
+        latestProductsSnapshot = snapshot;
       // LIVE PRODUCTS
       db.collection("products").onSnapshot(snapshot => {
         const container = document.querySelector("#products .cards");
