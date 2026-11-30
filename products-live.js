@@ -189,6 +189,24 @@
         if (latestProductsSnapshot) renderProducts(latestProductsSnapshot);
       });
       
+      document.querySelectorAll(".category-chip").forEach(button => {
+        button.addEventListener("click", () => {
+          const category = button.dataset.category;
+          const filter = document.getElementById("categoryFilter");
+
+          if (filter) {
+            filter.value = category;
+            filter.dispatchEvent(new Event("change"));
+          }
+
+          document.querySelectorAll(".category-chip").forEach(chip => {
+            chip.classList.remove("active");
+          });
+
+          button.classList.add("active");
+        });
+      });
+      
     
       // ORDER FORM
       const form = document.getElementById("order");
