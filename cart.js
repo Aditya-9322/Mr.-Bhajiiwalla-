@@ -39,12 +39,16 @@ function removeItem(id) {
 
 function renderCart() {
   const count = cart.reduce((sum, p) => sum + p.qty, 0);
-  const total = cart.reduce((sum, p) => sum + p.price * p.qty, 0);
+     const total = cart.reduce((sum, p) => sum + p.price * p.qty, 0);
+  const delivery = total === 0 || total >= 199 ? 0 : 15;
+  const grandTotal = total + delivery;
 
   document.getElementById("cartCount").textContent = count;
-  document.getElementById("cartTotal").textContent = total.toFixed(2);
-  document.getElementById("modalTotal").textContent = total.toFixed(2);
-
+  document.getElementById("cartTotal").textContent = grandTotal.toFixed(2);
+  document.getElementById("cartSubtotal").textContent = total.toFixed(2);
+  document.getElementById("deliveryCharge").textContent =
+    delivery === 0 ? "FREE" : delivery.toFixed(2);
+  document.getElementById("modalTotal").textContent = grandTotal.toFixed(2); 
   const area = document.getElementById("cartItems");
   area.innerHTML = "";
 
