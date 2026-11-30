@@ -55,7 +55,26 @@
           }
         );
       });
-      
+      // AUTO LOAD SAVED ADDRESS WHEN WEBSITE OPENS
+authReady.then(async user => {
+  if (!user) return;
+
+  try {
+    const customerDoc = await db.collection("customers")
+      .doc(user.uid).get();
+
+    if (customerDoc.exists) {
+      const savedAddress = customerDoc.data().address || "";
+      const addressField = document.getElementById("address");
+
+      if (addressField && !addressField.value.trim()) {
+        addressField.value = savedAddress;
+      }
+    }
+  } catch (error) {
+    console.log("Auto Address Error:", error);
+  }
+});
       let latestProductsSnapshot = null;
 
       function renderProducts(snapshot) {
