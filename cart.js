@@ -188,7 +188,18 @@ let address = document.getElementById("address").value.trim();
       window.location.href = "/account.html";
       return;
     }
+// LOAD SAVED ADDRESS FOR CART
+try {
+  const customerDoc = await db.collection("customers")
+    .doc(user.uid).get();
 
+  if (!address && customerDoc.exists) {
+    address = customerDoc.data().address || "";
+    document.getElementById("address").value = address;
+  }
+} catch (error) {
+  console.log("Saved Address Error:", error);
+}
         const total = cart.reduce(
       (sum, p) => sum + p.price * p.qty,
       0
