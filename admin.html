@@ -165,7 +165,46 @@ const db=firebase.firestore();
 const $=id=>document.getElementById(id);
 
 const OWNER_UID="9dm4m4nUbFObmCbqjmbg3jBnZkd2";
+let currentImageUrl = "";
 
+$("image").onchange = () => {
+  const file = $("image").files[0];
+  if (!file) return;
+
+  if (!file.type.startsWith("image/")) {
+    message("फक्त Image निवडा.");
+    return;
+  }
+
+  if (file.size > 5 * 1024 * 1024) {
+    message("फोटो 5MB पेक्षा कमी असावा.");
+    $("image").value = "";
+    return;
+  }
+
+  const preview = $("imagePreview");
+  preview.src = URL.createObjectURL(file);
+  preview.style.display = "block";
+};
+
+async function uploadProductImage(file) {
+  const data = new FormData();
+  data.append("file", file);
+  data.append("upload_preset", "mr_bhajiiwalla");
+
+  const response = await fetch(
+    "https://api.cloudinary.com/v1_1/s9b3g5tm/image/upload",
+    { method: "POST", body: data }
+  );
+
+  const result = await response.json();
+
+  if (!response.ok) {
+    throw new Error(result.error?.message || "Photo Upload Failed");
+  }
+
+  return result.secure_url;
+}
 function message(t){
 $("message").textContent=t;
 $("message").style.display="block";
