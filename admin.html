@@ -424,7 +424,31 @@ $("orderList").textContent="Orders Loading...";
 ordersUnsubscribe=db.collection("orders").onSnapshot(snapshot=>{
 const area=$("orderList");
 area.innerHTML="";
+// LIVE BUSINESS SUMMARY
+let pendingCount = 0;
+let deliveredCount = 0;
+let paidSales = 0;
 
+snapshot.forEach(doc => {
+  const order = doc.data();
+
+  if ((order.status || "Pending") === "Pending") {
+    pendingCount++;
+  }
+
+  if (order.status === "Delivered") {
+    deliveredCount++;
+  }
+
+  if (order.paymentStatus === "Paid") {
+    paidSales += Number(order.finalAmount || 0);
+  }
+});
+
+$("totalOrders").textContent = snapshot.size;
+$("pendingOrders").textContent = pendingCount;
+$("deliveredOrders").textContent = deliveredCount;
+$("totalSales").textContent = paidSales.toFixed(2);
 if(snapshot.empty){
 area.textContent="अजून कोणतीही Order आलेली नाही.";
 return;
