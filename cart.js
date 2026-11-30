@@ -189,10 +189,12 @@ async function checkoutCart() {
       return;
     }
 
-    const total = cart.reduce(
+        const total = cart.reduce(
       (sum, p) => sum + p.price * p.qty,
       0
     );
+    const delivery = total === 0 || total >= 199 ? 0 : 15;
+    const grandTotal = total + delivery;
 
     const cartDetails = cart.map(p =>
       `${p.name} - ${p.qty} ${p.unit} × ₹${p.price} = ₹${(
@@ -207,7 +209,13 @@ async function checkoutCart() {
       deliveryAddress: address,
       customerEmail: user.email || "",
       item: "Shopping Cart Order",
-      details: cartDetails + "\n\nCart Total: ₹" + total.toFixed(2),
+      details: cartDetails +
+  "\n\nSubtotal: ₹" + total.toFixed(2) +
+  "\nDelivery Charge: ₹" + delivery.toFixed(2) +
+  "\nGrand Total: ₹" + grandTotal.toFixed(2),
+deliveryCharge: delivery,
+cartSubtotal: total,
+grandTotal: grandTotal,
       cashbackRequestedPoints: cashbackRequestedPoints,
       status: "Pending",
       createdAt: firebase.firestore.FieldValue.serverTimestamp()
@@ -223,7 +231,9 @@ async function checkoutCart() {
       "मोबाईल: " + phone + "\n" +
       "पत्ता: " + address + "\n\n" +
       "Products:\n" + cartDetails + "\n\n" +
-      "एकूण बिल: ₹" + total.toFixed(2) + "\n" +
+      "Subtotal: ₹" + total.toFixed(2) + "\n" +
+"Delivery: " + (delivery === 0 ? "FREE" : "₹" + delivery) + "\n" +
+"Grand Total: ₹" + grandTotal.toFixed(2) + "\n" +
       "Cashback Points वापरण्याची विनंती: " +
       cashbackRequestedPoints + "\n\n" +
       "धन्यवाद!";
