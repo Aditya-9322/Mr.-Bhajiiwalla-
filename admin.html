@@ -370,6 +370,10 @@ $("price").value=p.price??0;
 $("unit").value=p.unit||"kg";
 $("category").value=p.category||"Vegetable";
 $("stock").value=String(p.stock!==false);
+currentImageUrl=p.imageUrl||"";
+$("imagePreview").src=currentImageUrl;
+$("imagePreview").style.display=currentImageUrl?"block":"none";
+$("image").value="";
 $("save").textContent="Update Product";
 
 window.scrollTo(0,0);
