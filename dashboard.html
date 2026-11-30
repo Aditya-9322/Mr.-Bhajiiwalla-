@@ -162,7 +162,14 @@ button{
 
 <h3>My Profile</h3>
 <div class="info" id="profile">Loading profile...</div>
-
+<div class="info">
+  <h3>📍 My Delivery Address</h3>
+  <textarea id="savedAddress" rows="3"
+    placeholder="घर क्रमांक, बिल्डिंग, परिसर, Landmark, PIN Code"
+    style="width:100%;padding:12px;border:1px solid #ccc;border-radius:8px"></textarea>
+  <button onclick="saveAddress()">Save Address</button>
+  <p id="addressMessage"></p>
+</div>
   </div>
   <div id="walletTab" class="tab-content">
 <div class="wallet">
