@@ -120,7 +120,6 @@ if (
 }
 }
 
-productImage.alt = p.nameMarathi || p.name || "Fresh Vegetables"; 
 productImage.alt = p.nameMarathi || p.name || "Fresh Vegetables";
 productImage.loading = "lazy";
 productImage.style.display = "block";
