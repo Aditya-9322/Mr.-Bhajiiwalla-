@@ -75,8 +75,14 @@
           card.className = "card";
 
           const emoji = document.createElement("div");
-          emoji.className = "emoji";
-          emoji.textContent = "🥬";
+emoji.className = "emoji";
+
+const productImage = document.createElement("img");
+productImage.src = "https://images.unsplash.com/photo-1566385101042-1a0aa0c1268c?auto=format&fit=crop&w=700&q=85";
+productImage.alt = p.nameMarathi || p.name || "Fresh Vegetables";
+productImage.loading = "lazy";
+
+emoji.appendChild(productImage);
 
           const title = document.createElement("h3");
           title.textContent = p.nameMarathi || p.name || "Product";
