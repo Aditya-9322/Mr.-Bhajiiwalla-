@@ -202,13 +202,6 @@
             cartControls.appendChild(addButton);
           }
           
-            addToCart({
-              id: doc.id,
-              name: p.nameMarathi || p.name || "Product",
-              price: Number(p.price || 0),
-              unit: p.unit || "kg"
-            });
-          };
 
         card.append(emoji, tag, title, description, price, cartControls);
           container.appendChild(card);
