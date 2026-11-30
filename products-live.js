@@ -267,7 +267,22 @@
             window.location.href = "/account.html";
             return;
           }
+// LOAD SAVED CUSTOMER ADDRESS
+try {
+  const customerDoc = await db.collection("customers")
+    .doc(user.uid).get();
 
+  if (customerDoc.exists) {
+    const customerData = customerDoc.data();
+    const addressField = document.getElementById("address");
+
+    if (addressField && !addressField.value.trim()) {
+      addressField.value = customerData.address || "";
+    }
+  }
+} catch (error) {
+  console.log("Saved Address Load Error:", error);
+}
           const name = document.getElementById("name").value.trim();
           const phone = document.getElementById("phone").value.trim();
           const address = document.getElementById("address").value.trim();
