@@ -118,6 +118,11 @@ if (
 } else {
   productImage.src = "https://images.unsplash.com/photo-1566385101042-1a0aa0c1268c?auto=format&fit=crop&w=700&q=85";
 }
+ productImage.src = "https://images.unsplash.com/photo-1566385101042-1a0aa0c1268c?auto=format&fit=crop&w=700&q=85";
+}
+}
+
+productImage.alt = p.nameMarathi || p.name || "Fresh Vegetables"; 
 productImage.alt = p.nameMarathi || p.name || "Fresh Vegetables";
 productImage.loading = "lazy";
 productImage.style.display = "block";
