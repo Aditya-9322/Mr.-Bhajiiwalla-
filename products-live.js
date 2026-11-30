@@ -97,6 +97,21 @@ if (
   productName.includes("onion")
 ) {
   productImage.src = "https://images.unsplash.com/photo-1508747703725-719777637510?auto=format&fit=crop&w=700&q=85";
+} else if (
+  productName.includes("गाजर") ||
+  productName.includes("carrot")
+) {
+  productImage.src = "https://images.unsplash.com/photo-1445282768818-728615cc910a?auto=format&fit=crop&w=700&q=85";
+} else if (
+  productName.includes("काकडी") ||
+  productName.includes("cucumber")
+) {
+  productImage.src = "https://images.unsplash.com/photo-1604977042946-1eecc30f269e?auto=format&fit=crop&w=700&q=85";
+} else if (
+  productName.includes("फ्लॉवर") ||
+  productName.includes("cauliflower")
+) {
+  productImage.src = "https://images.unsplash.com/photo-1568584711075-3d021a7c3b6a?auto=format&fit=crop&w=700&q=85";
 } else {
   productImage.src = "https://images.unsplash.com/photo-1566385101042-1a0aa0c1268c?auto=format&fit=crop&w=700&q=85";
 }
