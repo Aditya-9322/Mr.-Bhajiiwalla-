@@ -104,7 +104,7 @@ async function checkoutCart() {
 
   const name = document.getElementById("name").value.trim();
   const phone = document.getElementById("phone").value.trim();
-  const address = document.getElementById("address").value.trim();
+let address = document.getElementById("address").value.trim();
 
   const cashbackInput = document.getElementById("cashbackPoints");
   const cashbackRequestedPoints = Number(
