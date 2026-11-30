@@ -265,7 +265,8 @@ async function loadProfile(){
         "<b>Name:</b> "+safe(d.name)+
         "<br><b>Mobile:</b> "+safe(d.phone)+
         "<br><b>Email:</b> "+safe(d.email);
-
+document.getElementById("savedAddress").value =
+  d.address || "";
       document.getElementById("walletPoints").textContent=
         "₹"+Number(d.pointsBalance||0);
     }else{
