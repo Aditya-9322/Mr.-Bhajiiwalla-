@@ -78,7 +78,28 @@
 emoji.className = "emoji";
 
 const productImage = document.createElement("img");
-productImage.src = "https://images.unsplash.com/photo-1566385101042-1a0aa0c1268c?auto=format&fit=crop&w=700&q=85";
+const productName = (
+  p.nameMarathi || p.name || ""
+).toLowerCase();
+
+if (
+  productName.includes("टोमॅटो") ||
+  productName.includes("tomato")
+) {
+  productImage.src = "https://images.unsplash.com/photo-1546094096-0df4bcaaa337?auto=format&fit=crop&w=700&q=85";
+} else if (
+  productName.includes("बटाटा") ||
+  productName.includes("potato")
+) {
+  productImage.src = "https://images.unsplash.com/photo-1518977676601-b53f82aba655?auto=format&fit=crop&w=700&q=85";
+} else if (
+  productName.includes("कांदा") ||
+  productName.includes("onion")
+) {
+  productImage.src = "https://images.unsplash.com/photo-1508747703725-719777637510?auto=format&fit=crop&w=700&q=85";
+} else {
+  productImage.src = "https://images.unsplash.com/photo-1566385101042-1a0aa0c1268c?auto=format&fit=crop&w=700&q=85";
+}
 productImage.alt = p.nameMarathi || p.name || "Fresh Vegetables";
 productImage.loading = "lazy";
 
