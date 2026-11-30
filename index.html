@@ -726,6 +726,67 @@ body{
     font-size: 14px;
   }
 }
+ 
+/* PREMIUM CATEGORY CHIPS */
+
+.category-chips {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin: 22px auto 32px;
+}
+
+.category-chip {
+  border: 1px solid #dce9d7;
+  background: #ffffff;
+  color: #285638;
+  padding: 12px 20px;
+  border-radius: 50px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all .25s ease;
+  box-shadow: 0 5px 15px rgba(20,70,35,.06);
+}
+
+.category-chip:hover {
+  transform: translateY(-3px);
+  border-color: #70a943;
+  background: #f0f8e9;
+}
+
+.category-chip.active {
+  background: linear-gradient(135deg,#176b3a,#79ad3c);
+  color: #ffffff;
+  border-color: transparent;
+  box-shadow: 0 8px 20px rgba(23,107,58,.25);
+  transform: translateY(-2px);
+}
+
+.category-chip:active {
+  transform: scale(.95);
+}
+
+@media(max-width:600px) {
+  .category-chips {
+    justify-content: flex-start;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding: 5px 2px 12px;
+    scrollbar-width: none;
+  }
+
+  .category-chips::-webkit-scrollbar {
+    display: none;
+  }
+
+  .category-chip {
+    flex: 0 0 auto;
+    padding: 11px 17px;
+    font-size: 13px;
+  }
+  }
   
 </style>
 </head>
