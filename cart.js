@@ -200,6 +200,14 @@ try {
 } catch (error) {
   console.log("Saved Address Error:", error);
 }
+    if (!address) {
+  alert("कृपया Delivery Address भरा किंवा Profile मध्ये Save करा.");
+  closeCart();
+  document.getElementById("order").scrollIntoView({
+    behavior: "smooth"
+  });
+  return;
+    }
         const total = cart.reduce(
       (sum, p) => sum + p.price * p.qty,
       0
