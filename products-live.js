@@ -55,12 +55,12 @@
           }
         );
       });
+      
       let latestProductsSnapshot = null;
 
       function renderProducts(snapshot) {
         latestProductsSnapshot = snapshot;
-      // LIVE PRODUCTS
-      db.collection("products").onSnapshot(snapshot => {
+
         const container = document.querySelector("#products .cards");
         if (!container) return;
 
@@ -71,73 +71,71 @@
           return;
         }
 
+        const searchText = (
+          document.getElementById("productSearch")?.value || ""
+        ).trim().toLowerCase();
+
+        const selectedCategory =
+          document.getElementById("categoryFilter")?.value || "all";
+
+        let visibleCount = 0;
+
         snapshot.forEach(doc => {
           const p = doc.data();
+
+          const productName =
+            `${p.name || ""} ${p.nameMarathi || ""}`.toLowerCase();
+
+          const matchesSearch = productName.includes(searchText);
+
+          const matchesCategory =
+            selectedCategory === "all" ||
+            (p.category || "") === selectedCategory;
+
+          if (!matchesSearch || !matchesCategory) return;
+
+          visibleCount++;
 
           const card = document.createElement("article");
           card.className = "card";
 
           const emoji = document.createElement("div");
-emoji.className = "emoji";
+          emoji.className = "emoji";
 
-const productImage = document.createElement("img");
-if (p.imageUrl) {
-  productImage.src = p.imageUrl;
-} else {
-const productName = (
-  p.nameMarathi || p.name || ""
-).toLowerCase();
+          const productImage = document.createElement("img");
 
-if (
-  productName.includes("टोमॅटो") ||
-  productName.includes("tomato")
-) {
-  productImage.src = "https://images.unsplash.com/photo-1546094096-0df4bcaaa337?auto=format&fit=crop&w=700&q=85";
-} else if (
-  productName.includes("बटाटा") ||
-  productName.includes("potato")
-) {
-  productImage.src = "https://images.unsplash.com/photo-1518977676601-b53f82aba655?auto=format&fit=crop&w=700&q=85";
-} else if (
-  productName.includes("कांदा") ||
-  productName.includes("onion")
-) {
-  productImage.src = "https://images.unsplash.com/photo-1508747703725-719777637510?auto=format&fit=crop&w=700&q=85";
-} else if (
-  productName.includes("गाजर") ||
-  productName.includes("carrot")
-) {
-  productImage.src = "https://images.unsplash.com/photo-1445282768818-728615cc910a?auto=format&fit=crop&w=700&q=85";
-} else if (
-  productName.includes("काकडी") ||
-  productName.includes("cucumber")
-) {
-  productImage.src = "https://images.unsplash.com/photo-1604977042946-1eecc30f269e?auto=format&fit=crop&w=700&q=85";
-} else if (
-  productName.includes("फ्लॉवर") ||
-  productName.includes("cauliflower")
-) {
-  productImage.src = "https://images.unsplash.com/photo-1568584711075-3d021a7c3b6a?auto=format&fit=crop&w=700&q=85";
-} else {
-  productImage.src = "https://images.unsplash.com/photo-1566385101042-1a0aa0c1268c?auto=format&fit=crop&w=700&q=85";
-}
-}
+          if (p.imageUrl) {
+            productImage.src = p.imageUrl;
+          } else {
+            const name = productName;
 
-productImage.alt = p.nameMarathi || p.name || "Fresh Vegetables";
-productImage.loading = "lazy";
-productImage.style.display = "block";
-productImage.style.opacity = "1";
-productImage.style.transition = "opacity 0.4s ease";
+            if (name.includes("टोमॅटो") || name.includes("tomato")) {
+              productImage.src = "https://images.unsplash.com/photo-1546094096-0df4bcaaa337?auto=format&fit=crop&w=700&q=85";
+            } else if (name.includes("बटाटा") || name.includes("potato")) {
+              productImage.src = "https://images.unsplash.com/photo-1518977676601-b53f82aba655?auto=format&fit=crop&w=700&q=85";
+            } else if (name.includes("कांदा") || name.includes("onion")) {
+              productImage.src = "https://images.unsplash.com/photo-1508747703725-719777637510?auto=format&fit=crop&w=700&q=85";
+            } else if (name.includes("गाजर") || name.includes("carrot")) {
+              productImage.src = "https://images.unsplash.com/photo-1445282768818-728615cc910a?auto=format&fit=crop&w=700&q=85";
+            } else if (name.includes("काकडी") || name.includes("cucumber")) {
+              productImage.src = "https://images.unsplash.com/photo-1604977042946-1eecc30f269e?auto=format&fit=crop&w=700&q=85";
+            } else if (name.includes("फ्लॉवर") || name.includes("cauliflower")) {
+              productImage.src = "https://images.unsplash.com/photo-1568584711075-3d021a7c3b6a?auto=format&fit=crop&w=700&q=85";
+            } else {
+              productImage.src = "https://images.unsplash.com/photo-1566385101042-1a0aa0c1268c?auto=format&fit=crop&w=700&q=85";
+            }
+          }
 
-productImage.onload = function () {
-  productImage.style.opacity = "1";
-};
+          productImage.alt = p.nameMarathi || p.name || "Fresh Vegetables";
+          productImage.loading = "lazy";
+          productImage.style.display = "block";
+          productImage.style.opacity = "1";
+          productImage.onerror = function () {
+            productImage.style.display = "none";
+            emoji.textContent = "🥬";
+          };
 
-productImage.onerror = function () {
-  productImage.style.display = "none";
-  emoji.textContent = "🥬";
-};
-emoji.appendChild(productImage);
+          emoji.appendChild(productImage);
 
           const title = document.createElement("h3");
           title.textContent = p.nameMarathi || p.name || "Product";
@@ -155,27 +153,43 @@ emoji.appendChild(productImage);
           price.textContent = "₹" + (p.price || 0) + " / " + (p.unit || "kg");
 
           const button = document.createElement("button");
-button.className = "btn";
-button.textContent = p.stock === false
-  ? "उपलब्ध नाही"
-  : "🛒 Add to Cart";
+          button.className = "btn";
+          button.textContent = p.stock === false
+            ? "उपलब्ध नाही"
+            : "🛒 Add to Cart";
+          button.disabled = p.stock === false;
 
-button.disabled = p.stock === false;
-
-button.onclick = () => {
-  addToCart({
-    id: doc.id,
-    name: p.nameMarathi || p.name || "Product",
-    price: Number(p.price || 0),
-    unit: p.unit || "kg"
-  });
-};
+          button.onclick = () => {
+            addToCart({
+              id: doc.id,
+              name: p.nameMarathi || p.name || "Product",
+              price: Number(p.price || 0),
+              unit: p.unit || "kg"
+            });
+          };
 
           card.append(emoji, tag, title, description, price, button);
           container.appendChild(card);
         });
+
+        if (visibleCount === 0) {
+          container.textContent = "तुमच्या शोधानुसार Products मिळाले नाहीत.";
+        }
+      }
+
+      db.collection("products").onSnapshot(snapshot => {
+        renderProducts(snapshot);
       }, error => console.error("Products Error:", error));
 
+      document.getElementById("productSearch")?.addEventListener("input", () => {
+        if (latestProductsSnapshot) renderProducts(latestProductsSnapshot);
+      });
+
+      document.getElementById("categoryFilter")?.addEventListener("change", () => {
+        if (latestProductsSnapshot) renderProducts(latestProductsSnapshot);
+      });
+      
+    
       // ORDER FORM
       const form = document.getElementById("order");
       if (!form) return;
