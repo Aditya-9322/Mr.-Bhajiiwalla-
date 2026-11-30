@@ -820,6 +820,45 @@ body{
   flex: 0 0 auto;
   white-space: nowrap;
 }
+ 
+/* MOBILE TWO-COLUMN PRODUCT GRID */
+
+@media(max-width:600px) {
+  #products .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  #products .card {
+    min-width: 0;
+    padding: 10px;
+    border-radius: 19px;
+  }
+
+  #products .emoji {
+    height: 125px;
+    border-radius: 14px;
+  }
+
+  #products .emoji img {
+    border-radius: 14px;
+  }
+
+  #products .card h3 {
+    font-size: 15px;
+    line-height: 1.4;
+  }
+
+  #products .card p {
+    font-size: 12px;
+    min-height: 48px;
+  }
+
+  #products .card .btn {
+    padding: 10px 6px;
+    font-size: 12px;
+  }
+}
   
 </style>
 </head>
