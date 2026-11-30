@@ -1298,7 +1298,28 @@ padding:20px;
   ">
     <h2>🛒 Your Cart</h2>
     <div id="cartItems"></div>
-    <h3>Total: ₹<span id="modalTotal">0</span></h3>
+    <div class="cart-bill-summary" style="
+  margin-top:18px;
+  padding:16px;
+  background:#f1f8eb;
+  border-radius:15px;
+">
+  <div style="display:flex;justify-content:space-between;margin-bottom:10px">
+    <span>Subtotal</span>
+    <b>₹<span id="cartSubtotal">0.00</span></b>
+  </div>
+  <div style="display:flex;justify-content:space-between;margin-bottom:10px">
+    <span>Delivery Charge</span>
+    <b>₹<span id="deliveryCharge">15</span></b>
+  </div>
+  <div style="display:flex;justify-content:space-between;border-top:1px solid #cbdcc2;padding-top:12px;font-size:18px;color:#176b3a">
+    <b>Grand Total</b>
+    <b>₹<span id="modalTotal">0.00</span></b>
+  </div>
+  <p style="font-size:12px;color:#52734d;margin:10px 0 0">
+    ₹199 किंवा जास्त खरेदीवर FREE Delivery!
+  </p>
+    </div>
     <button onclick="closeCart()">Continue Shopping</button>
     <button onclick="checkoutCart()" style="
 width:100%;
