@@ -122,7 +122,25 @@ td,th{text-align:left;padding:10px 6px;border-bottom:1px solid var(--line)}
 <div id="orders" class="panel hidden">
 <h2>Customer Orders</h2>
 <p class="muted">ग्राहकांच्या Live Orders येथे दिसतील.</p>
-<div id="orderList">Orders Loading...</div>
+<div class="grid" style="margin:18px 0">
+  <div class="orderCard">
+    <small>Total Orders</small>
+    <h2 id="totalOrders">0</h2>
+  </div>
+  <div class="orderCard">
+    <small>Pending Orders</small>
+    <h2 id="pendingOrders">0</h2>
+  </div>
+  <div class="orderCard">
+    <small>Delivered Orders</small>
+    <h2 id="deliveredOrders">0</h2>
+  </div>
+  <div class="orderCard">
+    <small>Paid Sales</small>
+    <h2>₹<span id="totalSales">0</span></h2>
+  </div>
+</div>
+  <div id="orderList">Orders Loading...</div>
 </div>
 
 <div id="claims" class="panel hidden">
