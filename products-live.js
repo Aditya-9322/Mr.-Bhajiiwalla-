@@ -123,7 +123,7 @@ if (
 productImage.alt = p.nameMarathi || p.name || "Fresh Vegetables";
 productImage.loading = "lazy";
 productImage.style.display = "block";
-productImage.style.opacity = "0";
+productImage.style.opacity = "1";
 productImage.style.transition = "opacity 0.4s ease";
 
 productImage.onload = function () {
