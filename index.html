@@ -489,6 +489,65 @@ body{
     flex:0 0 48px;
   }  
 }
+ /* PREMIUM HOW TO ORDER */
+
+#how{
+  padding-top:80px;
+  padding-bottom:90px;
+}
+
+#how .heading h2{
+  font-size:clamp(30px,4vw,42px);
+}
+
+#how .steps{
+  gap:24px;
+  margin-top:35px;
+}
+
+#how .step{
+  position:relative;
+  background:linear-gradient(145deg,#ffffff,#f1f8e9);
+  border:1px solid #dcebd2;
+  border-radius:26px;
+  padding:32px 22px;
+  box-shadow:0 14px 35px #183b2012;
+  transition:transform .3s,box-shadow .3s;
+}
+
+#how .step:hover{
+  transform:translateY(-9px);
+  box-shadow:0 22px 42px #183b2025;
+}
+
+#how .step .num{
+  width:65px;
+  height:65px;
+  border-radius:20px;
+  background:linear-gradient(135deg,#14532d,#65a30d);
+  color:white;
+  font-size:26px;
+  font-weight:900;
+  box-shadow:0 8px 20px #14532d30;
+}
+
+#how .step h3{
+  font-size:19px;
+  margin-top:15px;
+}
+
+#how .step p{
+  line-height:1.7;
+}
+
+@media(max-width:800px){
+  #how .steps{
+    gap:16px;
+  }
+  #how .step{
+    padding:25px 18px;
+  }
+} 
 </style>
 </head>
 
