@@ -94,7 +94,7 @@ if(!email||!password)throw new Error("Email आणि Password भरा.");
 if(loginMode){
 await auth.signInWithEmailAndPassword(email,password);
 }else{
-
+let registrationStage = "Registration सुरू";
 const name=document.getElementById("name").value.trim();
 const phone=document.getElementById("phone").value.trim();
 const enteredCode=document.getElementById("referralCode").value.trim().toUpperCase();
@@ -106,7 +106,7 @@ if(password.length<6)
 throw new Error("Password किमान 6 अक्षरांचा हवा.");
 
 let referrerId = "";
-
+registrationStage = "Referral Code तपासत आहे";
 if(enteredCode){
   const codeDoc = await db.collection("referralCodes").doc(enteredCode).get();
   if(!codeDoc.exists) throw new Error("Invalid Referral Code!");
@@ -127,14 +127,14 @@ const customerData={
 };
 
 if(referrerId) customerData.referredBy=referrerId;
-
+registrationStage = "Customer Profile Save करत आहे";
 await db.collection("customers").doc(uid).set(customerData);
-
+registrationStage = "स्वतःचा Referral Code Save करत आहे";
 await db.collection("referralCodes").doc(myCode).set({
   customerId:uid,
   createdAt:firebase.firestore.FieldValue.serverTimestamp()
 });
-
+registrationStage = "Referral Record तयार करत आहे";
 if(referrerId){
   await db.collection("referrals").doc(uid).set({
     referrerId:referrerId,
@@ -157,7 +157,8 @@ else reject(new Error("Login Session तयार झाले नाही."));
 
 window.location.replace("/");
 }catch(error){
-message.textContent=error.message;
+ message.textContent =
+   registrationStage + " | " + error.message;
 }finally{
 busy=false;
 button.disabled=false;
