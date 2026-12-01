@@ -292,6 +292,9 @@ $("orders").classList.toggle("hidden",b.dataset.tab!=="orders");
 $("claims").classList.toggle("hidden",b.dataset.tab!=="claims");
 $("cashback").classList.toggle("hidden",b.dataset.tab!=="cashback");
 $("referrals").classList.toggle("hidden",b.dataset.tab!=="referrals");
+$("customers").classList.toggle(
+  "hidden", b.dataset.tab !== "customers"
+);
 };
 });
 
