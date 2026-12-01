@@ -269,6 +269,7 @@ load();
 loadOrders();
 loadClaims();
 loadCashback();
+loadReferrals();
 });
 
 document.querySelectorAll("[data-tab]").forEach(b=>{
@@ -280,6 +281,7 @@ $("products").classList.toggle("hidden",b.dataset.tab!=="products");
 $("orders").classList.toggle("hidden",b.dataset.tab!=="orders");
 $("claims").classList.toggle("hidden",b.dataset.tab!=="claims");
 $("cashback").classList.toggle("hidden",b.dataset.tab!=="cashback");
+$("referrals").classList.toggle("hidden",b.dataset.tab!=="referrals");
 };
 });
 
@@ -1021,6 +1023,247 @@ function loadCashback() {
       "Cashback Error: " + error.message;
   });
 }
+ 
+// REFERRAL REWARDS
+let referralsUnsubscribe = null;
+
+function loadReferrals() {
+  if (referralsUnsubscribe) referralsUnsubscribe();
+
+  $("referralList").textContent = "Referrals Loading...";
+
+  referralsUnsubscribe = db.collection("referrals")
+    .where("status", "==", "Pending")
+    .onSnapshot(async snapshot => {
+      const area = $("referralList");
+      area.innerHTML = "";
+
+      if (snapshot.empty) {
+        area.textContent = "सध्या Pending Referrals नाहीत.";
+        return;
+      }
+
+      for (const referralDoc of snapshot.docs) {
+        const r = referralDoc.data();
+        const card = document.createElement("div");
+        card.className = "claimCard";
+
+        const details = document.createElement("div");
+        details.innerHTML =
+          "<b>New Customer ID:</b> " + esc(r.referredCustomerId) +
+          "<br><b>Referrer ID:</b> " + esc(r.referrerId) +
+          "<br><b>Referral Code:</b> " + esc(r.referralCode);
+
+        const eligibility = document.createElement("p");
+        eligibility.textContent = "पहिली Order तपासत आहे...";
+
+        const approve = document.createElement("button");
+        approve.textContent = "✅ Approve ₹25 + ₹10";
+        approve.disabled = true;
+
+        try {
+          const ordersSnap = await db.collection("orders")
+            .where("customerId", "==", r.referredCustomerId)
+            .get();
+
+          const sortedOrders = ordersSnap.docs.sort((a, b) => {
+            const timeA = a.data().createdAt?.toMillis() || 0;
+            const timeB = b.data().createdAt?.toMillis() || 0;
+            return timeA - timeB;
+          });
+
+          if (!sortedOrders.length) {
+            eligibility.textContent = "अजून पहिली Order नाही.";
+          } else {
+            const firstOrder = sortedOrders[0].data();
+            const eligible =
+              firstOrder.status === "Delivered" &&
+              firstOrder.paymentStatus === "Paid" &&
+              Number(firstOrder.finalAmount) >= 199;
+
+            eligibility.textContent =
+              "पहिली Order: " + sortedOrders[0].id +
+              " | Bill: ₹" + Number(firstOrder.finalAmount || 0) +
+              " | " + (firstOrder.status || "Pending") +
+              " | " + (firstOrder.paymentStatus || "Unpaid") +
+              (eligible ? " | पात्र ✅" : " | अजून पात्र नाही");
+
+            if (eligible) approve.disabled = false;
+          }
+        } catch (error) {
+          eligibility.textContent = "Order तपासताना Error: " + error.message;
+        }
+
+        approve.onclick = async () => {
+          if (!confirm(
+            "Referrer ला ₹25 आणि नवीन Customer ला ₹10 Cashback द्यायचे?"
+          )) return;
+
+          approve.disabled = true;
+          approve.textContent = "Processing...";
+
+          try {
+            const referralRef = db.collection("referrals")
+              .doc(referralDoc.id);
+
+            const referrerRef = db.collection("customers")
+              .doc(r.referrerId);
+
+            const newCustomerRef = db.collection("customers")
+              .doc(r.referredCustomerId);
+
+            const referrerTransactionRef =
+              db.collection("walletTransactions").doc();
+
+            const newCustomerTransactionRef =
+              db.collection("walletTransactions").doc();
+
+            await db.runTransaction(async transaction => {
+              // READS FIRST
+              const freshReferral = await transaction.get(referralRef);
+
+              if (!freshReferral.exists ||
+                  freshReferral.data().status !== "Pending") {
+                throw new Error("Referral आधीच Process झाला आहे.");
+              }
+
+              const freshData = freshReferral.data();
+
+              if (
+                freshData.referrerId !== r.referrerId ||
+                freshData.referredCustomerId !== r.referredCustomerId ||
+                freshData.referredCustomerId !== referralDoc.id
+              ) {
+                throw new Error("Referral माहिती जुळत नाही.");
+              }
+
+              const orderQuery = db.collection("orders")
+                .where("customerId", "==", r.referredCustomerId);
+
+              const freshOrders = await transaction.get(orderQuery);
+
+              const firstOrders = freshOrders.docs.sort((a, b) => {
+                const timeA = a.data().createdAt?.toMillis() || 0;
+                const timeB = b.data().createdAt?.toMillis() || 0;
+                return timeA - timeB;
+              });
+
+              if (!firstOrders.length) {
+                throw new Error("पहिली Order सापडली नाही.");
+              }
+
+              const firstOrder = firstOrders[0].data();
+
+              if (
+                firstOrder.status !== "Delivered" ||
+                firstOrder.paymentStatus !== "Paid" ||
+                !Number.isFinite(Number(firstOrder.finalAmount)) ||
+                Number(firstOrder.finalAmount) < 199
+              ) {
+                throw new Error(
+                  "पहिली Order Delivered, Paid आणि ₹199+ असणे आवश्यक आहे."
+                );
+              }
+
+              const referrerSnap = await transaction.get(referrerRef);
+              const newCustomerSnap = await transaction.get(newCustomerRef);
+
+              if (!referrerSnap.exists || !newCustomerSnap.exists) {
+                throw new Error("Customer Profile सापडले नाही.");
+              }
+
+              if (
+                newCustomerSnap.data().referredBy !== r.referrerId ||
+                referrerSnap.id === newCustomerSnap.id
+              ) {
+                throw new Error("Referral Ownership जुळत नाही.");
+              }
+
+              const referrerBalance = Number(
+                referrerSnap.data().pointsBalance || 0
+              );
+
+              const newCustomerBalance = Number(
+                newCustomerSnap.data().pointsBalance || 0
+              );
+
+              if (
+                !Number.isFinite(referrerBalance) ||
+                referrerBalance < 0 ||
+                !Number.isFinite(newCustomerBalance) ||
+                newCustomerBalance < 0
+              ) {
+                throw new Error("Wallet Balance चुकीचा आहे.");
+              }
+
+              const referrerNewBalance = referrerBalance + 25;
+              const newCustomerNewBalance = newCustomerBalance + 10;
+
+              // WRITE: BOTH CUSTOMER WALLETS
+              transaction.update(referrerRef, {
+                pointsBalance: referrerNewBalance,
+                walletUpdatedAt:
+                  firebase.firestore.FieldValue.serverTimestamp()
+              });
+
+              transaction.update(newCustomerRef, {
+                pointsBalance: newCustomerNewBalance,
+                walletUpdatedAt:
+                  firebase.firestore.FieldValue.serverTimestamp()
+              });
+
+              // WRITE: WALLET TRANSACTIONS
+              transaction.set(referrerTransactionRef, {
+                customerId: r.referrerId,
+                type: "CREDIT",
+                points: 25,
+                amount: 25,
+                balanceAfter: referrerNewBalance,
+                orderId: firstOrders[0].id,
+                description: "Referral Reward - Referrer",
+                createdAt:
+                  firebase.firestore.FieldValue.serverTimestamp()
+              });
+
+              transaction.set(newCustomerTransactionRef, {
+                customerId: r.referredCustomerId,
+                type: "CREDIT",
+                points: 10,
+                amount: 10,
+                balanceAfter: newCustomerNewBalance,
+                orderId: firstOrders[0].id,
+                description: "Referral Welcome Reward",
+                createdAt:
+                  firebase.firestore.FieldValue.serverTimestamp()
+              });
+
+              // WRITE: MARK REFERRAL APPROVED
+              transaction.update(referralRef, {
+                status: "Approved",
+                referrerReward: 25,
+                newCustomerReward: 10,
+                approvedOrderId: firstOrders[0].id,
+                approvedAt:
+                  firebase.firestore.FieldValue.serverTimestamp()
+              });
+            });
+
+            message("🎉 Referral Approved! ₹25 + ₹10 Wallet मध्ये जमा झाले.");
+          } catch (error) {
+            message("Referral Approval Error: " + error.message);
+            approve.disabled = false;
+            approve.textContent = "पुन्हा प्रयत्न करा";
+          }
+        };
+
+        card.append(details, eligibility, approve);
+        area.appendChild(card);
+      }
+    }, error => {
+      $("referralList").textContent =
+        "Referral Error: " + error.message;
+    });
+    }
   
 </script>
 </body>
