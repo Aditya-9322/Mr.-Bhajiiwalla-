@@ -94,8 +94,10 @@ if(!email||!password)throw new Error("Email आणि Password भरा.");
 if(loginMode){
 await auth.signInWithEmailAndPassword(email,password);
 }else{
+
 const name=document.getElementById("name").value.trim();
 const phone=document.getElementById("phone").value.trim();
+const enteredCode=document.getElementById("referralCode").value.trim().toUpperCase();
 
 if(!name||!phone)throw new Error("नाव आणि Mobile Number भरा.");
 if(!/^[6-9][0-9]{9}$/.test(phone))
@@ -103,14 +105,46 @@ throw new Error("योग्य 10 अंकी Mobile Number भरा.");
 if(password.length<6)
 throw new Error("Password किमान 6 अक्षरांचा हवा.");
 
-const result=await auth.createUserWithEmailAndPassword(email,password);
+let referrerId = "";
 
-await db.collection("customers").doc(result.user.uid).set({
-name:name,
-phone:phone,
-email:email,
-createdAt:firebase.firestore.FieldValue.serverTimestamp()
+if(enteredCode){
+  const codeDoc = await db.collection("referralCodes").doc(enteredCode).get();
+  if(!codeDoc.exists) throw new Error("Invalid Referral Code!");
+  referrerId = codeDoc.data().customerId;
+  if(!referrerId) throw new Error("Referral Code invalid आहे.");
+}
+
+const result=await auth.createUserWithEmailAndPassword(email,password);
+const uid=result.user.uid;
+const myCode="MB"+uid.substring(0,8).toUpperCase();
+
+const customerData={
+  name:name,
+  phone:phone,
+  email:email,
+  referralCode:myCode,
+  createdAt:firebase.firestore.FieldValue.serverTimestamp()
+};
+
+if(referrerId) customerData.referredBy=referrerId;
+
+await db.collection("customers").doc(uid).set(customerData);
+
+await db.collection("referralCodes").doc(myCode).set({
+  customerId:uid,
+  createdAt:firebase.firestore.FieldValue.serverTimestamp()
 });
+
+if(referrerId){
+  await db.collection("referrals").doc(uid).set({
+    referrerId:referrerId,
+    referredCustomerId:uid,
+    referralCode:enteredCode,
+    status:"Pending",
+    createdAt:firebase.firestore.FieldValue.serverTimestamp()
+  });
+}
+  
 }
 
 await new Promise((resolve,reject)=>{
