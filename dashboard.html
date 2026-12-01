@@ -544,7 +544,62 @@ invoiceBtn.onclick = () => {
 };
 
 card.appendChild(invoiceBtn);
-        ordersArea.appendChild(card);
+     
+if (Array.isArray(d.products) && d.products.length > 0) {
+  const reorderBtn = document.createElement("button");
+  reorderBtn.textContent = "🔄 Reorder";
+
+  reorderBtn.onclick = () => {
+    try {
+      let savedCart = JSON.parse(
+        localStorage.getItem("mbCart") || "[]"
+      );
+
+      if (!Array.isArray(savedCart)) savedCart = [];
+
+      d.products.forEach(product => {
+        if (
+          !product.id ||
+          !product.name ||
+          !Number.isFinite(Number(product.price)) ||
+          !Number.isFinite(Number(product.qty)) ||
+          Number(product.qty) <= 0
+        ) return;
+
+        const existing = savedCart.find(
+          item => item.id === product.id
+        );
+
+        if (existing) {
+          existing.qty += Number(product.qty);
+        } else {
+          savedCart.push({
+            id: product.id,
+            name: product.name,
+            price: Number(product.price),
+            unit: product.unit || "kg",
+            qty: Number(product.qty)
+          });
+        }
+      });
+
+      localStorage.setItem(
+        "mbCart",
+        JSON.stringify(savedCart)
+      );
+
+      alert("Products तुमच्या Cart मध्ये Add झाले! 🛒");
+      window.location.href = "/";
+
+    } catch (error) {
+      alert("Reorder Error: " + error.message);
+    }
+  };
+
+  card.appendChild(reorderBtn);
+}
+  
+  ordersArea.appendChild(card);
 
         const eligible=
           d.status==="Delivered" &&
