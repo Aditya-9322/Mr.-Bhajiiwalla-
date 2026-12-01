@@ -337,7 +337,54 @@ function renderCustomers(customers) {
       "Name: " + (c.name || "-") +
       " | Mobile: " + (c.phone || "-") +
       " | Referral: " + (c.referralCode || "Not Generated");
+const referralBtn = document.createElement("button");
 
+if (c.referralCode) {
+  referralBtn.textContent = "Code: " + c.referralCode;
+  referralBtn.disabled = true;
+} else {
+  referralBtn.textContent = "Generate Referral Code";
+
+  referralBtn.onclick = async () => {
+    referralBtn.disabled = true;
+    referralBtn.textContent = "Generating...";
+
+    try {
+      const code = "MB" + c.id.substring(0, 8).toUpperCase();
+
+      const codeRef = db.collection("referralCodes").doc(code);
+      const customerRef = db.collection("customers").doc(c.id);
+
+      await db.runTransaction(async transaction => {
+        const codeSnap = await transaction.get(codeRef);
+
+        if (codeSnap.exists) {
+          throw new Error("हा Code आधीच वापरात आहे.");
+        }
+
+        transaction.set(codeRef, {
+          customerId: c.id,
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+
+        transaction.update(customerRef, {
+          referralCode: code
+        });
+      });
+
+      c.referralCode = code;
+      referralBtn.textContent = "Code: " + code;
+      message("Referral Code तयार झाला: " + code);
+
+    } catch (error) {
+      message("Error: " + error.message);
+      referralBtn.disabled = false;
+      referralBtn.textContent = "Generate Referral Code";
+    }
+  };
+}
+
+card.appendChild(referralBtn);
     card.appendChild(details);
     area.appendChild(card);
   });
