@@ -1117,7 +1117,22 @@ function loadReferrals() {
 
             const newCustomerTransactionRef =
               db.collection("walletTransactions").doc();
+const firstOrdersSnapshot = await db.collection("orders")
+  .where("customerId", "==", r.referredCustomerId)
+  .get();
 
+const firstOrders = firstOrdersSnapshot.docs.sort((a, b) => {
+  const timeA = a.data().createdAt?.toMillis() || 0;
+  const timeB = b.data().createdAt?.toMillis() || 0;
+  return timeA - timeB;
+});
+
+if (!firstOrders.length) {
+  throw new Error("पहिली Order सापडली नाही.");
+}
+
+const firstOrderRef = db.collection("orders")
+  .doc(firstOrders[0].id);
             await db.runTransaction(async transaction => {
               // READS FIRST
               const freshReferral = await transaction.get(referralRef);
@@ -1136,23 +1151,13 @@ function loadReferrals() {
               ) {
                 throw new Error("Referral माहिती जुळत नाही.");
               }
+const firstOrderSnap = await transaction.get(firstOrderRef);
 
-              const orderQuery = db.collection("orders")
-                .where("customerId", "==", r.referredCustomerId);
+if (!firstOrderSnap.exists) {
+  throw new Error("पहिली Order सापडली नाही.");
+}
 
-              const freshOrders = await transaction.get(orderQuery);
-
-              const firstOrders = freshOrders.docs.sort((a, b) => {
-                const timeA = a.data().createdAt?.toMillis() || 0;
-                const timeB = b.data().createdAt?.toMillis() || 0;
-                return timeA - timeB;
-              });
-
-              if (!firstOrders.length) {
-                throw new Error("पहिली Order सापडली नाही.");
-              }
-
-              const firstOrder = firstOrders[0].data();
+const firstOrder = firstOrderSnap.data();
 
               if (
                 firstOrder.status !== "Delivered" ||
