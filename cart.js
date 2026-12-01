@@ -220,7 +220,13 @@ try {
         p.price * p.qty
       ).toFixed(2)}`
     ).join("\n");
-
+const orderedProducts = cart.map(p => ({
+  id: p.id,
+  name: p.name,
+  price: Number(p.price),
+  unit: p.unit,
+  qty: Number(p.qty)
+}));
     const orderData = {
       customerId: user.uid,
       customerName: name,
@@ -228,6 +234,7 @@ try {
       deliveryAddress: address,
       customerEmail: user.email || "",
       item: "Shopping Cart Order",
+      products: orderedProducts,
       details: cartDetails +
   "\n\nSubtotal: ₹" + total.toFixed(2) +
   "\nDelivery Charge: ₹" + delivery.toFixed(2) +
