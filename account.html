@@ -82,7 +82,7 @@ if(busy)return;
 busy=true;
 button.disabled=true;
 message.textContent="";
-
+let registrationStage = "Registration सुरू";
 try{
 await persistenceReady;
 
@@ -94,7 +94,7 @@ if(!email||!password)throw new Error("Email आणि Password भरा.");
 if(loginMode){
 await auth.signInWithEmailAndPassword(email,password);
 }else{
-let registrationStage = "Registration सुरू";
+
 const name=document.getElementById("name").value.trim();
 const phone=document.getElementById("phone").value.trim();
 const enteredCode=document.getElementById("referralCode").value.trim().toUpperCase();
