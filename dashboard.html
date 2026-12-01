@@ -264,7 +264,10 @@ async function loadProfile(){
       document.getElementById("profile").innerHTML=
         "<b>Name:</b> "+safe(d.name)+
         "<br><b>Mobile:</b> "+safe(d.phone)+
-        "<br><b>Email:</b> "+safe(d.email);
+        "<br><b>Email:</b> "+safe(d.email)+
+"<br><b>My Referral Code:</b> "+
+"<span style='color:green;font-weight:bold'>"+
+safe(d.referralCode)+"</span>";
 document.getElementById("savedAddress").value =
   d.address || "";
       document.getElementById("walletPoints").textContent=
