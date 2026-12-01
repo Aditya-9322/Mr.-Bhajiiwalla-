@@ -161,7 +161,29 @@ button{
   <div id="profileTab" class="tab-content active">
 
 <h3>My Profile</h3>
-<div class="info" id="profile">Loading profile...</div>
+<div class="info" style="background:#eaf7ed;border:1px solid #b7dfc0;padding:18px;border-radius:14px;margin:15px 0">
+  <h3>🎁 Refer & Earn</h3>
+  <p>मित्रांना Mr. Bhajiiwalla मध्ये Invite करा आणि Cashback मिळवा!</p>
+
+  <h2 id="myReferralCode" style="color:#176b3a;letter-spacing:2px">
+    Loading...
+  </h2>
+
+  <button onclick="copyReferralCode()">
+    📋 Copy Referral Code
+  </button>
+
+  <button onclick="shareReferralCode()" style="background:#25D366">
+    WhatsApp वर Share करा
+  </button>
+
+  <p style="font-size:13px">
+    मित्राला ₹10 Cashback आणि तुम्हाला ₹25 Cashback मिळवा.
+    मित्राची पहिली Order ₹199+, Delivered आणि Paid असणे आवश्यक आहे.
+  </p>
+  <p id="referralMessage"></p>
+</div>
+    <div class="info" id="profile">Loading profile...</div>
 <div class="info">
   <h3>📍 My Delivery Address</h3>
   <textarea id="savedAddress" rows="3"
@@ -268,6 +290,8 @@ async function loadProfile(){
 "<br><b>My Referral Code:</b> "+
 "<span style='color:green;font-weight:bold'>"+
 safe(d.referralCode)+"</span>";
+document.getElementById("myReferralCode").textContent =
+  d.referralCode || "Referral Code उपलब्ध नाही";      
 document.getElementById("savedAddress").value =
   d.address || "";
       document.getElementById("walletPoints").textContent=
@@ -280,7 +304,45 @@ document.getElementById("savedAddress").value =
     document.getElementById("profile").textContent=e.message;
   }
 }
-async function saveAddress() {
+function copyReferralCode() {
+  const code = document.getElementById("myReferralCode").textContent;
+
+  if (!code || code === "Loading..." ||
+      code === "Referral Code उपलब्ध नाही") {
+    alert("Referral Code उपलब्ध नाही.");
+    return;
+  }
+
+  navigator.clipboard.writeText(code).then(() => {
+    document.getElementById("referralMessage").textContent =
+      "✅ Referral Code Copied!";
+  }).catch(() => {
+    document.getElementById("referralMessage").textContent =
+      "Copy झाले नाही. Code हाताने Copy करा.";
+  });
+}
+
+function shareReferralCode() {
+  const code = document.getElementById("myReferralCode").textContent;
+
+  if (!code || code === "Loading..." ||
+      code === "Referral Code उपलब्ध नाही") {
+    alert("Referral Code उपलब्ध नाही.");
+    return;
+  }
+
+  const message =
+    "🥦 Mr. Bhajiiwalla वरून Fresh Vegetables मागवा!\n\n" +
+    "माझा Referral Code वापरा: " + code +
+    "\n\nRegister करा आणि ₹10 Cashback मिळवा!\n" +
+    window.location.origin + "/account.html";
+
+  window.open(
+    "https://wa.me/?text=" + encodeURIComponent(message),
+    "_blank"
+  );
+}
+  async function saveAddress() {
   const address = document.getElementById("savedAddress").value.trim();
   const message = document.getElementById("addressMessage");
 
