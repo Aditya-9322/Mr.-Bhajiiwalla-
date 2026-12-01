@@ -280,6 +280,7 @@ loadOrders();
 loadClaims();
 loadCashback();
 loadReferrals();
+loadCustomers();
 });
 
 document.querySelectorAll("[data-tab]").forEach(b=>{
@@ -297,7 +298,61 @@ $("customers").classList.toggle(
 );
 };
 });
+let allCustomers = [];
 
+async function loadCustomers() {
+  const area = $("customerList");
+  area.textContent = "Customers Loading...";
+
+  try {
+    const snapshot = await db.collection("customers").get();
+
+    allCustomers = snapshot.docs.map(doc => ({
+      id: doc.id,
+      ...doc.data()
+    }));
+
+    renderCustomers(allCustomers);
+  } catch (error) {
+    area.textContent = "Customers Error: " + error.message;
+  }
+}
+
+function renderCustomers(customers) {
+  const area = $("customerList");
+  area.innerHTML = "";
+
+  if (!customers.length) {
+    area.textContent = "Customer सापडले नाहीत.";
+    return;
+  }
+
+  customers.forEach(c => {
+    const card = document.createElement("div");
+    card.className = "orderCard";
+    card.style.marginBottom = "12px";
+
+    const details = document.createElement("p");
+    details.textContent =
+      "Name: " + (c.name || "-") +
+      " | Mobile: " + (c.phone || "-") +
+      " | Referral: " + (c.referralCode || "Not Generated");
+
+    card.appendChild(details);
+    area.appendChild(card);
+  });
+}
+
+$("customerSearch").addEventListener("input", function() {
+  const query = this.value.trim().toLowerCase();
+
+  const filtered = allCustomers.filter(c =>
+    (c.name || "").toLowerCase().includes(query) ||
+    (c.phone || "").includes(query)
+  );
+
+  renderCustomers(filtered);
+});
 function reset(){
 $("form").reset();
 $("pid").value="";
